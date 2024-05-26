@@ -11,7 +11,7 @@
     </context-param>
     <context-param>
         <param-name>dbPassword</param-name>
-        <param-value>andrea</param-value>
+        <param-value>my_new_pass</param-value>
     </context-param>
     <context-param>
         <param-name>dbDriver</param-name>
