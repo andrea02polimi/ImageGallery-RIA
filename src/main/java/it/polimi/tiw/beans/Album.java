@@ -7,6 +7,7 @@ public class Album {
 	private String title;
 	private String user;
 	private Date date;
+	private Boolean defaultOrder;
 	
 	public void setIdAlbum(int idAlbum) {
 		this.idAlbum = idAlbum;
@@ -39,5 +40,14 @@ public class Album {
 	
 	public Date getDate() {
 		return date;
+	}
+
+
+	public Boolean getDefaultOrder(){
+		return defaultOrder;
+	}
+
+	public void setDefaultOrder(Boolean defaultOrder){
+		this.defaultOrder = defaultOrder;
 	}
 }

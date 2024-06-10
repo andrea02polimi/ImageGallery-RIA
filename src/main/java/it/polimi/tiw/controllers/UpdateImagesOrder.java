@@ -1,0 +1,69 @@
+package it.polimi.tiw.controllers;
+
+import com.google.gson.Gson;
+import it.polimi.tiw.dao.AlbumDAO;
+import it.polimi.tiw.dao.CellDAO;
+import it.polimi.tiw.utils.ConnectionHandler;
+
+import javax.servlet.ServletException;
+import javax.servlet.annotation.MultipartConfig;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.sql.Connection;
+
+@WebServlet("/UpdateImagesOrder")
+@MultipartConfig
+public class UpdateImagesOrder extends HttpServlet {
+    private static final long serialVersionUID = 1L;
+    private Connection connection;
+
+    public UpdateImagesOrder() {
+        super();
+    }
+
+    @Override
+    public void init() throws ServletException {
+        connection = ConnectionHandler.getConnection(getServletContext());
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        CellDAO cellDAO = new CellDAO(connection);
+        AlbumDAO albumDAO = new AlbumDAO(connection);
+
+        String imagesOrderParam = request.getParameter("imageOrder");
+        String idAlbumParam = request.getParameter("idAlbum");
+
+        int[] imagesId;
+        int idAlbum = -1;
+        try{
+            imagesId = parse(imagesOrderParam);
+            idAlbum = Integer.parseInt(idAlbumParam);
+        } catch (NumberFormatException nf){
+            return;
+        }
+
+        try {
+            albumDAO.updateOrder(idAlbum);
+            cellDAO.updateImagesOrder(imagesId,idAlbum);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return;
+        }
+
+        response.setStatus(HttpServletResponse.SC_OK);
+    }
+
+    private int[] parse(String json) throws NumberFormatException {
+        Gson gson = new Gson();
+        String[] imagesOrder = gson.fromJson(json, String[].class);
+        int[] imagesIdOrder = new int[imagesOrder.length];
+        for(int i = 0; i < imagesIdOrder.length; i++){
+            imagesIdOrder[i] = Integer.parseInt(imagesOrder[i]);
+        }
+        return imagesIdOrder;
+    }
+}

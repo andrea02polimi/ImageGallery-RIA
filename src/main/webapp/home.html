@@ -55,7 +55,7 @@
             <a class="navbar-brand" href="">Gestore di Immagini</a>
         </div>
         <div class="btn-nav">
-            <a class="btn btn-danger btn-small navbar-btn" href="/ProgettoTIW2024-GestioneImmagini/Logout">Logout</a>
+            <a class="btn btn-danger btn-small navbar-btn" href="./Logout">Logout</a>
         </div>
     </nav>
 
@@ -67,186 +67,158 @@
             <div class="col-3">
                 <div class="container border rounded">
                     <h4 class="mb-3 mt-3">Load new Image</h4>
-                    <form action="LoadImage" method="POST" enctype="multipart/form-data">
+                    <form action="#" method="POST" enctype="multipart/form-data" id="loadImageForm">
                         <input type="text" class="form-control mb-3" placeholder="Insert image title" name="imageTitle">
                         <input type="text" class="form-control mb-3"placeholder="Insert image description" name="imageDescription">
                         <input class="form-control mb-3" type="file" id="formFile" name="imageFile">
-                        <button type="submit" class="btn btn-primary mb-3">Load Image</button>
-                        <p style="white-space: pre" class="text-danger mt-2" th:text="${errorMsgImg}"></p>
-                        <p style="white-space: pre" class="text-success mt-2" th:text="${successMsgImg}"></p>	
+                        <button id="loadImageButton" type="submit" class="btn btn-primary mb-3">Load Image</button>
+                        <p style="white-space: pre" class="text-danger mt-2" ></p>
+                        <p style="white-space: pre" class="text-success mt-2" ></p>
                     </form>
                 </div>
                 <h3>Your Albums</h3>
                 <div class="container mb-3">
-                    <form action="CreateAlbum" method="POST">
+                    <form action="#" id="createAlbumForm">
                         <div class="row">
-                            <input type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Album Title" name="albumTitle">
+                            <input type="text" class="form-control" id="createAlbumTitle" aria-describedby="emailHelp" placeholder="Album Title" name="albumTitle">
                         </div>
                         <div class="row mt-3">
-                            <button type="submit" class="btn btn-primary">Create Album</button>
-                            <p style="white-space: pre" class="text-danger mt-2" th:text="${errorMsg}"></p>
+                            <button id="createAlbumButton" type="submit" class="btn btn-primary">Create Album</button>
+                            <p style="white-space: pre" class="text-danger mt-2" ></p>
                         </div>
                     </form>
                 </div>
-                <ul class="list-group list-group-flush">
-                    <!---<li class="list-group-item">Album 1</li>
+                <ul class="list-group list-group-flush" id="myAlbumsList">
+                    <li class="list-group-item">Album 1</li>
                     <li class="list-group-item">Album 2</li>
-                    <li class="list-group-item">Album 3</li>--->
-                    <li class="list-group-item" th:each="album : ${my_albums}"> <a th:href="@{./AlbumRedirect(idAlbum=${album.getIdAlbum()})}"> <span th:text="${album.title}"> </span> </a> </li>
+                    <li class="list-group-item">Album 3</li>
+                   <!-- <li class="list-group-item" > <a > <span > </span> </a> </li>--->
                 </ul>
                 <h3>Other users's Albums</h3>
-                <ul class="list-group list-group-flush">
-                    <li class="list-group-item" th:each="album : ${other_albums}"> <a th:href="@{./AlbumRedirect(idAlbum=${album.getIdAlbum()})}"> <span th:text="${album.title}"> </span> </a></li>
+                <ul class="list-group list-group-flush" id="otherAlbumsList">
+                    <!--<li class="list-group-item" > <a > <span > </span> </a></li>--->
                 </ul>
             </div>
             <div class="col-9">
-                <div class="container">
+                <div class="container" id="containerToHideInitially">
                     <div class="row">
-                        <h2 class="text-center mt-3">Album Name: <span th:text="${album_name}">album_name</span> </h2>
+                        <h2 class="text-center mt-3" id="albumName">Album Name: <span >album_name</span> </h2>
                     </div>
                     <div class="row">
-                        <!--<div class="col-1">Prec</div>
-                        <!-- Sono solo dei placeholder -->
-                        <!-- 
-                        <div class="col-2"><img alt="" src="../../resources/img/img1.jpg" class="img-thumbnail"></div>
-                        <div class="col-2"><img alt="" src="../../resources/img/img2.jpg" class="img-thumbnail"></div>
-                        <div class="col-2"><img alt="" src="../../resources/img/img3.jpg" class="img-thumbnail"></div>
-                        <div class="col-2"><img alt="" src="../../resources/img/img4.jpg" class="img-thumbnail"></div>
-                        <div class="col-2"><img alt="" src="../../resources/img/img5.jpg" class="img-thumbnail"></div>
-                        
-                        <div class="col-1">Succ</div> -->
                         
                         <div class="col-1">
-                            <a th:if="${start_position > 5}" th:href="@{./AlbumRedirect(idAlbum=${#httpServletRequest.getParameter('idAlbum')}, start_position=${start_position - 5})}">
-                            <button type="button" class="btn btn-primary">Prec</button>
+                            <a>
+                            <button type="button" class="btn btn-primary" id="precButton">Prec</button>
                          </a>
                         </div>
                         
                         
-                        <div th:each="image: ${album_images}" class="col-2">
-                         <div th:if="${image!=null}">
-                            <a th:href="@{./ImageRedirect(idImage=${image.idImage}, idAlbum=${#httpServletRequest.getParameter('idAlbum')}, imagePath=${image.getPath()})}">
-                                <img class="img-thumbnail" th:src="@{./GetImage(imagePath=${image.getPath()})}">
+                        <div class="col-10" id="fiveImages">
+                         <div class="d-flex flex-row justify-content-around">
+                            <a class="d-flex flex-row w-100">
+                                <!--<img class="img-thumbnail">-->
+                                <div class="img-thumbnail empty-thumbnail flex-fill"></div>
+                                <div class="img-thumbnail empty-thumbnail flex-fill"></div>
+                                <div class="img-thumbnail empty-thumbnail flex-fill"></div>
+                                <div class="img-thumbnail empty-thumbnail flex-fill"></div>
+                                <div class="img-thumbnail empty-thumbnail flex-fill"></div>
                             </a>
                          </div>
-                         <div th:if="${image==null}">
+                         <!--<div >
                              <div class="img-thumbnail empty-thumbnail"></div>
-                         </div>
+                         </div>-->
                         </div>
                         
                         <div class="col-1">
-                         <a th:if="${hasnext==1}" th:href="@{./AlbumRedirect(idAlbum=${#httpServletRequest.getParameter('idAlbum')}, start_position=${start_position + 5})}">
-                            <button type="button" class="btn btn-primary">Succ</button>
+                         <a >
+                            <button type="button" class="btn btn-primary" id="succButton">Succ</button>
                             </a>
                         </div>
                         
-                     </div>
+                    </div>
+
+
+                    <!-- The Modal -->
+                    <div id="myModal" class="modal">
+
+                        <!-- Modal content -->
+                        <div class="modal-content">
+                            <span class="close">&times;</span>
+                            <div class="modal-title display-6 text-center" id="modalImageTitle">Modal title</div>
+                            <div class="text-center">
+                                <img class="img-fluid" id="modalImage"/>
+                            </div>
+                            <!--<form id="commentForm">
+                                <label for="comment">Comment:</label><br>
+                                <textarea id="comment" name="comment" rows="4" cols="50"></textarea><br>
+                                <button type="submit">Submit</button>
+                            </form>--->
+                            <ul id="commentList" style="max-height: 200px; overflow-y: auto;">
+                                <!-- List of comments will appear here -->
+                            </ul>
+                            <form action="#" id="commentForm">
+                                <input type="text" name="comment" class="form-control" id="InputComment" placeholder="Type Comment">
+                                <button id="addCommentButton" type="submit" class="btn btn-primary mt-2">Add Comment</button>
+                            </form>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-danger" id="deleteImageButton">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+
+
+
                      
-                     <div class="row" th:if="${setVisible}">
+                     <div class="row" id="toBeInvisible">
                          <h3> Add your images to this album</h3> <!-- Solo se album è dell'utente -->
                          <!--<div class="card" style="max-width: 18rem;">
                           <img class="card-img-top" th:src="@{${testpath}}" alt="Card image cap">
                         </div> -->
-                          <div class="card" style="max-width: 18rem;" th:each="image : ${images}">
-                          <img class="card-img-top" th:src="@{./GetImage(imagePath=${image.getPath()})}" alt="Card image cap">
-                          
-                          <div class="card-body">
-                            <h5 class="card-title" th:text="${image.title}"></h5>
-                            <p class="card-text" th:text="${image.description}"></p>
-                            
-                            <form action="AddImageToAlbum" method="POST">
-                                <input type="hidden" name="idImage" th:value="${image.idImage}">
-                                <input type="hidden" name="idAlbum" th:value="${#httpServletRequest.getParameter('idAlbum')}"> <!-- dalle slides Thymeleaf -->
-                                <button type="submit" class="btn btn-primary">Add</button>
-                            </form>
-                            <!-- <a href="#" class="btn btn-primary">Add</a> -->
-                          </div>
-                        </div>
-                          <!-- <div class="card" style="max-width: 18rem;">
-                          <img class="card-img-top" src="/" alt="Card image cap">
-                          <div class="card-body">
-                            <h5 class="card-title">Card title</h5>
-                            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
-                            <a href="#" class="btn btn-primary">Go somewhere</a>
-                          </div>
-                        </div>-->
-                        <!-- Full screen modal -->
-                        <!-- Button trigger modal -->
-                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
-                            Launch demo modal
-                        </button>
-                        
-                        <!-- Modal -->
-                        <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog modal-fullscreen">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                <h5 class="modal-title" id="exampleModalLabel">Modal title</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                </div>
-                                <div class="modal-body">
-                                ...
-                                </div>
-                                <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                <button type="button" class="btn btn-primary">Save changes</button>
-                                </div>
-                            </div>
-                            </div>
-                        </div>
+                         <div class="row" id="imageToAddContainer"></div>
 
-                        <div class="modal-dialog modal-fullscreen-sm-down">
-                            ...
-                        </div>
-                        
-                        <!-- Trigger/Open The Modal -->
-                        <button id="myBtn">Open Modal</button>
+                         <!--aggiungere un form che mostra la lista di immagini secondo ordine personalizzato o default
+                    sempre visibile --->
 
-                        <!-- The Modal -->
-                        <div id="myModal" class="modal">
+                         <div class="row d-flex justify-content-center">
+                             <div class="col-md-10">
+                                 <div class = "card mb-4">
+                                     <div class="card-body">
+                                         <div class="card-title text-center fw-bold main-text">Image List</div>
+                                         <table class="table align-middle mb-0 bg-white" id="">
+                                             <thead class="bg-light">
+                                             <tr>
+                                                 <th>Title</th>
+                                                 <th></th>
+                                             </tr>
+                                             </thead>
+                                             <tbody id = "myImagedOrdinabili">
+                                             </tbody>
+                                         </table>
+                                         <div class="mt-4 text-center">
+                                             <input type="button" class="btn btn-danger" value = "Update order" id="updateOrderButton" hidden/>
+                                         </div>
+                                     </div>
+                                 </div>
+                             </div>
+                         </div>
 
-                          <!-- Modal content -->
-                          <div class="modal-content">
-                          <span class="close">&times;</span>
-                          <p>Some text in the Modal..</p>
-                          </div>
 
-                        </div>
+
+
+
+
+
+
+
+
+
 
                      </div>
                 </div>
             </div>
         </div>
     </div>
-    <script>
-		// Get the modal
-		var modal = document.getElementById("myModal");
-
-		// Get the button that opens the modal
-		var btn = document.getElementById("myBtn");
-
-		// Get the <span> element that closes the modal
-		var span = document.getElementsByClassName("close")[0];
-
-		// When the user clicks the button, open the modal 
-		btn.onclick = function() {
-		  modal.style.display = "block";
-		}
-
-		// When the user clicks on <span> (x), close the modal
-		span.onclick = function() {
-		  modal.style.display = "none";
-		}
-
-		// When the user clicks anywhere outside of the modal, close it
-		window.onclick = function(event) {
-		  if (event.target == modal) {
-			modal.style.display = "none";
-		  }
-					}
-	</script>
-	<script src="GestioneImmagini.js" type="text/javascript"></script>
-	<script src="utils.js" type="text/javascript"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+	<script src="GestioneImmagini.js" type="text/javascript" defer></script>
+	<script src="utils.js" type="text/javascript" defer></script>
 </body>
 </html>

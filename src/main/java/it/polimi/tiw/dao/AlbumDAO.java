@@ -156,4 +156,59 @@ public class AlbumDAO {
         }
 		return sol;
 	}
+
+	public boolean isDefaultOrder(int idAlbum) throws SQLException{
+		String query = "SELECT defaultOrder FROM Album WHERE idAlbum = ?";
+		PreparedStatement pstatement = null;
+		ResultSet resultSet = null;
+		try {
+			pstatement = connection.prepareStatement(query);
+			pstatement.setInt(1, idAlbum);
+			resultSet = pstatement.executeQuery();
+			if (resultSet.next()) {
+				return resultSet.getBoolean("defaultOrder");
+			} else {
+				throw new SQLException("No record found for idAlbum: " + idAlbum);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+			throw new SQLException(e);
+		} finally {
+			if (resultSet != null) {
+				try {
+					resultSet.close();
+				} catch (Exception e1) {
+					System.out.println("ResultSet closing error");
+				}
+			}
+			if (pstatement != null) {
+				try {
+					pstatement.close();
+				} catch (Exception e1) {
+					System.out.println("PreparedStatement closing error");
+				}
+			}
+		}
+	}
+
+	public void updateOrder(int idAlbum) throws SQLException {
+		String query = "UPDATE Album SET defaultOrder = false WHERE idAlbum = ?";
+		PreparedStatement pstatement = null;
+		try {
+			pstatement = connection.prepareStatement(query);
+			pstatement.setInt(1, idAlbum);
+			pstatement.executeUpdate();
+		} catch (SQLException e) {
+			e.printStackTrace();
+			throw new SQLException(e);
+		} finally {
+			try {
+				if (pstatement != null) {
+					pstatement.close();
+				}
+			} catch (Exception e1) {
+				System.out.println("update order error");
+			}
+		}
+	}
 }

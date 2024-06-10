@@ -1,60 +1,658 @@
-/**
- * 
- */
 {
-	
-  	let pageOrchestrator = new PageOrchestrator(); // main controller
-	
-	window.addEventListener("load", () => {
-	  if (sessionStorage.getItem("username") == null) {
-	    window.location.href = "index.html";
-	  } else {
-	    pageOrchestrator.start(); // initialize the components
-	    pageOrchestrator.refresh();
-	  } // display initial content
-	}, false);
-	
-	function PageOrchestrator() {
-		this.start = function() {
-			welcomeMessage = new displayUsername(sessionStorage.getItem('username'));
-			welcomeMessage.show();
-			
-		};
-		this.refresh = function () {
-			
-		};
-	}
-	
-	function displayUsername(username){
-		this.usr = username;
-		this.show = function(){
-			let usernameElement = document.getElementById("loggedUsername");
-			usernameElement.textContent = this.usr;
-		}
-	}
-	
-	function UserAlbums(){
-		this.reset = function(){
-			
-		};
-		this.show = function() {
-			
-		};
-		this.update = function() {
-			
-		}
-	}
-	
-	/*
-	function AlbumsList(){
-		
-	}
-	
-	function AlbumDetail(){
-		
-	}
-	
-	function ImageDetail(){
-		
-	}*/
-};
+    let pageOrchestrator = new PageOrchestrator();
+    let welcomeMessage;
+    let myAlbumsList;
+    let otherAlbumsList;
+    let albumDetails;
+    let selectedAlbum = null;
+    let selectedAlbumId;
+    let selectedImage;
+    let formButtonOrchestrator;
+
+    window.addEventListener("load", () => {
+        if (sessionStorage.getItem("username") == null) {
+            window.location.href = "index.html"; //redirect
+        } else {
+            pageOrchestrator.start(); // initialize the components
+            pageOrchestrator.refresh();// display initial content
+        }
+    }, false);
+
+    function PageOrchestrator(){
+        this.start = function () {
+            welcomeMessage = new DisplayUsername(sessionStorage.getItem('username'));
+            myAlbumsList = new MyAlbumList(document.getElementById("myAlbumsList"));
+            otherAlbumsList = new OtherAlbumList(document.getElementById("otherAlbumsList"));
+            formButtonOrchestrator = new FormButtonOrchestrator(
+                document.getElementById("createAlbumButton"),
+                document.getElementById('loadImageButton'),
+                document.getElementById('addCommentButton'),
+                document.getElementById('deleteImageButton')
+            );
+            albumDetails = new AlbumDetails(
+                document.getElementById("albumName"),
+                document.getElementById("fiveImages"),
+                document.getElementById("precButton"),
+                document.getElementById("succButton"),
+                document.getElementById("myModal"),
+                document.getElementsByClassName("close")[0],
+                document.getElementById("modalImage"),
+                document.getElementById("commentList"),
+                document.getElementById("imageToAddContainer")
+            );
+
+            formButtonOrchestrator.launch();
+        };
+
+        this.refresh = function () {
+            document.getElementById('containerToHideInitially').style.display="none";
+
+            welcomeMessage.show();
+            myAlbumsList.show();
+            otherAlbumsList.show();
+        };
+    }
+
+    function DisplayUsername(username){
+        this.usr = username;
+        this.show = function(){
+            let usernameElement = document.getElementById("loggedUsername");
+            usernameElement.textContent = this.usr;
+        }
+    }
+
+    function MyAlbumList(albumList){
+        this.albumList = albumList;
+        this.show = function(){
+            var self = this;
+            makeCall("GET", "GetMyAlbums", null, function (req){
+                if(req.readyState == 4){
+                    var message = req.responseText;
+                    if(req.status == 200) {
+                        console.log(message);
+                        var myAlbums = JSON.parse(message);
+                        self.update(myAlbums);
+                    }
+                }
+            })
+        }
+
+        this.update = function (myAlbums) {
+            this.albumList.innerHTML = "";
+
+            myAlbums.forEach(function(album) {
+                let row = document.createElement("li");
+                row.className = "list-group-item list-group-item-action";
+
+                let link = document.createElement("a");
+                link.textContent = album.title;
+
+                link.setAttribute('idAlbum', album.idAlbum);
+                link.addEventListener("click", (e) => {
+                    //for debug
+                    console.log("Hai cliccato su: " + album.title);
+
+                    if (selectedAlbum) {
+                        selectedAlbum.classList.remove("active");
+                    }
+                    // Aggiorna l'elemento selezionato con quello appena cliccato
+                    selectedAlbum = row;
+                    selectedAlbumId = album.idAlbum;
+
+                    // Aggiunge la classe 'active' all'elemento appena cliccato
+                    row.classList.add("active");
+
+                    document.getElementById('toBeInvisible').style.display="block";
+                    document.getElementById('deleteImageButton').style.display="block";
+
+                    albumDetails.show(e.target.getAttribute("idAlbum"));
+                }, false);
+
+                row.appendChild(link);
+                albumList.appendChild(row);
+            });
+        }
+    }
+
+    function OtherAlbumList(otherAlbumsList){
+        this.otherAlbumList = otherAlbumsList;
+        this.show = function(){
+            const self = this;
+            makeCall("GET", "GetOtherAlbums", null, function (req){
+                if(req.readyState == 4){
+                    const message = req.responseText;
+                    if(req.status == 200) {
+                        console.log(message);
+                        const otherAlbums = JSON.parse(message);
+                        self.update(otherAlbums);
+                    }
+                }
+            })
+        }
+
+        this.update = function (otherAlbums) {
+
+            this.otherAlbumList.innerHTML = "";
+
+            otherAlbums.forEach(function(album) {
+                let row = document.createElement("li");
+                row.className = "list-group-item list-group-item-action";
+
+                let link = document.createElement("a");
+                link.textContent = album.title;
+
+                link.setAttribute('idAlbum', album.idAlbum);
+                link.addEventListener("click", (e) => {
+                    //for debug
+                    console.log("Hai cliccato su: " + album.title);
+
+                    if (selectedAlbum) {
+                        selectedAlbum.classList.remove("active");
+                    }
+                    // Aggiorna l'elemento selezionato con quello appena cliccato
+                    selectedAlbum = row;
+
+                    // Aggiunge la classe 'active' all'elemento appena cliccato
+                    row.classList.add("active");
+
+                    document.getElementById('toBeInvisible').style.display="none";
+                    document.getElementById('myImagedOrdinabili').innerHTML = "";
+                    document.getElementById('deleteImageButton').style.display="none";
+
+                    albumDetails.show(e.target.getAttribute("idAlbum"));
+                }, false);
+
+                row.appendChild(link);
+                otherAlbumsList.appendChild(row);
+            });
+        }
+    }
+
+    function AlbumDetails(
+        albumTitle,
+        fiveImages,
+        precButton,
+        succButton,
+        modal,
+        span,
+        modalImage,
+        commentList,
+        imageToAddContainer
+    ){
+        this.albumTitle = albumTitle;
+        this.fiveImages = fiveImages;
+        this.precButton = precButton;
+        this.succButton = succButton;
+        this.thumbnails = [];
+        this.modal = modal;
+        this.span = span;
+        this.modalImage = modalImage;
+        this.commentList = commentList;
+        this.imageToAddContainer = imageToAddContainer;
+
+        this.show = function (idAlbum) {
+            document.getElementById('containerToHideInitially').style.display="block";
+            var self = this;
+            this.thumbnails = [];
+            makeCall("GET", "GetAlbumDetails?idAlbum="+idAlbum, null,function (req){
+                if(req.readyState == 4){
+                    var message = req.responseText;
+                    if (req.status == 200) {
+                        var albumDetails = JSON.parse(message);
+                        for (let i = 0; i < albumDetails.albumImages.length; i++) {
+                            let img = new Image();
+                            img.src = "GetImage?imagePath=" + encodeURIComponent(albumDetails.albumImages[i].path);
+                            console.log(img.src);
+                            img.id = albumDetails.albumImages[i].idImage;
+                            img.title = albumDetails.albumImages[i].title;
+                            self.thumbnails.push(img);
+                        }
+                        self.update(albumDetails, 0);
+                    }
+                }
+            })
+        }
+
+        this.update = function(album, start_index){
+
+            this.albumTitle.innerHTML = "";
+            console.log(album.album.title);
+            this.albumTitle.textContent = album.album.title;
+
+            this.fiveImages.innerHTML = "";
+            for(let i = start_index; i < start_index + 5; i++){
+                if(i>=this.thumbnails.length){
+                    let imageContainer = document.createElement("div");
+                    let image = document.createElement("img");
+                    image.classList.add("img-thumbnail","empty-thumbnail");
+                    image.style.width = "2000px";
+                    image.style.height = "10px";
+                    imageContainer.appendChild(image);
+                    fiveImages.appendChild(imageContainer);
+                }else{
+                    let imageContainer = document.createElement("div");
+                    let image = document.createElement("img");
+                    image.classList.add("img-thumbnail");
+                    image.src = this.thumbnails[i].src;
+                    image.idImage = this.thumbnails[i].id;
+                    imageContainer.appendChild(image);
+                    fiveImages.appendChild(imageContainer);
+                    image.addEventListener('mouseenter', (e)=>{
+                        selectedImage = image.idImage;
+                        this.openModalImageView(image.idImage);
+                    });
+                }
+            }
+            fiveImages.style.display = "flex";
+            fiveImages.style.flexWrap = "nowrap";
+
+            if(start_index>0){
+                precButton.classList.remove('invisible');
+                precButton.addEventListener('click', (e) => {
+                    albumDetails.update(album, start_index-5);
+                })
+            }else{
+                precButton.classList.add('invisible');
+            }
+
+            if(start_index+5<this.thumbnails.length) {
+                succButton.classList.remove('invisible');
+                succButton.addEventListener('click', (e) => {
+                    albumDetails.update(album, start_index+5);
+                })
+            }else{
+                succButton.classList.add('invisible');
+            }
+
+            this.imageToAddContainer.innerHTML="";
+            for(let i = 0; i < album.images.length; i++){
+                // Creare i vari elementi per la card
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.maxWidth = '18rem';
+
+                const img = document.createElement('img');
+                img.className = 'card-img-top';
+                img.alt = 'Card image cap';
+                img.src = "GetImage?imagePath=" + encodeURIComponent(album.images[i].path);
+
+                const cardBody = document.createElement('div');
+                cardBody.className = 'card-body';
+
+                const cardTitle = document.createElement('h5');
+                cardTitle.className = 'card-title';
+                cardTitle.textContent = album.images[i].title;
+
+                const cardText = document.createElement('p');
+                cardText.className = 'card-text';
+                cardText.textContent = album.images[i].description;
+
+                const form = document.createElement('form');
+                form.id='addImageForm';
+                form.action = '#';
+                //form.method = 'POST';
+
+                const inputImage = document.createElement('input');
+                inputImage.type = 'hidden';
+                inputImage.name = 'idImage';
+                inputImage.value = album.images[i].idImage;
+
+                const inputAlbum = document.createElement('input');
+                inputAlbum.type = 'hidden';
+                inputAlbum.name = 'idAlbum';
+                inputAlbum.value = album.album.idAlbum;
+
+                const submitButton = document.createElement('button');
+                submitButton.type = 'submit';
+                submitButton.className = 'btn btn-primary';
+                submitButton.textContent = 'Add';
+
+                const formData = new FormData();
+                formData.append("idImage",inputImage.value);
+                formData.append("idAlbum",inputAlbum.value);
+
+                // Assembla gli elementi
+                form.appendChild(inputImage);
+                form.appendChild(inputAlbum);
+                form.appendChild(submitButton);
+
+                cardBody.appendChild(cardTitle);
+                cardBody.appendChild(cardText);
+                cardBody.appendChild(form);
+
+                card.appendChild(img);
+                card.appendChild(cardBody);
+
+                submitButton.addEventListener('click', (e) => {
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    makeCall("POST","AddImageToAlbum",form,function (req){
+                        if (req.readyState == XMLHttpRequest.DONE) {
+                            var message = req.responseText;
+                            switch (req.status) {
+                                case 200:
+                                    //console.log(formData);
+                                    albumDetails.show(album.album.idAlbum);
+                                    break;
+                                case 400:
+                                case 401:
+                                case 500:
+                            }
+                        }
+                    })
+                });
+
+                this.imageToAddContainer.appendChild(card);
+            }
+
+
+
+
+
+
+            document.getElementById('myImagedOrdinabili').innerHTML = "";
+
+            for(let i = start_index; i < this.thumbnails.length; i++) {
+                let row = document.createElement("tr");
+                row.draggable = true;
+                row.setAttribute("idImage", this.thumbnails[i].id);
+
+                row.addEventListener('dragstart', (event) => {
+                    this.row = event.target;
+                    event.target.style.opacity = "0.5"; // Rende semi-trasparente la riga che si sta trascinando
+                });
+
+                row.addEventListener('dragend', (event) => {
+                    event.target.style.opacity = ""; // Rimuove la semi-trasparenza alla fine del drag
+                });
+
+                row.addEventListener('dragover', (event) => {
+                    event.preventDefault(); // Necessario per permettere il drop
+                });
+
+                row.addEventListener('dragenter', (event) => {
+                    event.preventDefault(); // Necessario per permettere il drop
+                    event.target.parentNode.classList.add('drag-over'); // Aggiunge una classe per lo stile visivo
+                });
+
+                row.addEventListener('dragleave', (event) => {
+                    event.target.parentNode.classList.remove('drag-over'); // Rimuove la classe quando si lascia il target
+                });
+
+                row.addEventListener('drop', (event) => {
+                    event.preventDefault(); // Necessario per gestire il drop
+                    event.target.parentNode.classList.remove('drag-over'); // Rimuove la classe
+                    if(this.row !== event.target.parentNode) {
+                        let rows = Array.from(event.target.parentNode.parentNode.children);
+                        let new_index = rows.indexOf(event.target.parentNode);
+                        let old_index = rows.indexOf(this.row);
+                        if (old_index === -1) return;
+                        if (new_index > old_index) {
+                            event.target.parentNode.after(this.row);
+                        } else {
+                            event.target.parentNode.before(this.row);
+                        }
+                        document.getElementById("updateOrderButton").removeAttribute("hidden");
+                        updateOrder();
+                    }
+                });
+
+                let id_cell = document.createElement("td");
+                let anchor = document.createElement("a");
+                let title = document.createElement("td");
+                title.textContent = this.thumbnails[i].title;
+                row.appendChild(title);
+                id_cell.appendChild(anchor);
+                row.appendChild(id_cell);
+                document.getElementById('myImagedOrdinabili').appendChild(row);
+            }
+
+            function updateOrder() {
+                let order = [];
+                let rows = document.getElementById('myImagedOrdinabili').children;
+                for (let row of rows) {
+                    order.push(row.getAttribute('idImage'));
+                }
+                console.log(order); // Debug: mostra l'ordine nel console log
+                return order;
+            }
+
+            document.getElementById("updateOrderButton").addEventListener('click', (e) => {
+                e.stopImmediatePropagation();
+                e.preventDefault();
+                sendOrderToServlet();
+            });
+
+            function sendOrderToServlet() {
+                let order = updateOrder();
+                document.getElementById("updateOrderButton").setAttribute("hidden", true);
+
+
+                const form = document.createElement('form');
+                const inputElement = document.createElement('input');
+                inputElement.type = 'hidden';
+                inputElement.name = 'imageOrder';
+                inputElement.value = JSON.stringify(order);
+                form.appendChild(inputElement);
+
+                const inputElement2 = document.createElement('input');
+                inputElement2.type = 'hidden';
+                inputElement2.name = 'idAlbum';
+                inputElement2.value = selectedAlbumId;
+                form.appendChild(inputElement2);
+                //var formData = new FormData();
+                //formData.append("imagesOrder", JSON.stringify(order));
+
+                makeCall("POST","UpdateImagesOrder",form,function (req){
+                    if (req.readyState == XMLHttpRequest.DONE) {
+                        var message = req.responseText;
+                        switch (req.status) {
+                            case 200:
+                                albumDetails.show(selectedAlbumId);
+                                break;
+                            case 400:
+                            case 401:
+                            case 500:
+                        }
+                    }
+                })
+
+            }
+
+
+
+
+
+
+
+
+
+
+
+
+
+        }
+
+        this.openModalImageView = function (idImage){
+            var self = this;
+            //this.modal.style.display = "block";//prima carico tutto e poi mostro la finestra modale
+            this.span.onclick = function() {
+                modal.style.display = "none";
+            }
+            makeCall("GET", "GetImageDetails?idImage=" + idImage, null, function(req){
+                if (req.readyState == 4) {
+                    var message = req.responseText;
+                    if (req.status == 200) {
+                        var imageDetails = JSON.parse(message);
+
+                        self.modalImage.src="GetImage?imagePath=" + encodeURIComponent(imageDetails.image.path);
+                        commentList.innerHTML = '';
+                        for(let i = 0; i < imageDetails.comments.length; i++){
+                            let comment = imageDetails.comments[i];
+                            let commentElement = document.createElement("li");
+                            commentElement.className = "list-group-item";
+
+                            let commentRow = document.createElement("div");
+                            commentRow.className = "row";
+
+                            let userCol = document.createElement("div");
+                            userCol.className = "col-2";
+                            let userStrong = document.createElement("strong");
+                            userStrong.textContent = comment.user;
+                            userCol.appendChild(userStrong);
+
+                            let textCol = document.createElement("div");
+                            textCol.className = "col-9";
+                            textCol.textContent = comment.text;
+
+                            commentRow.appendChild(userCol);
+                            commentRow.appendChild(textCol);
+                            commentElement.appendChild(commentRow);
+
+                            commentList.appendChild(commentElement);
+                        }
+
+                        document.getElementById('modalImageTitle').textContent = imageDetails.image.title;
+
+                        self.modal.style.display = "block";
+                    }
+                }
+            });
+        }
+    }
+
+    function FormButtonOrchestrator(
+        createAlbumButton,
+        loadImageButton,
+        addCommentButton,
+        deleteImageButton
+    ){
+        this.createAlbumButton = createAlbumButton;
+        this.loadImageButton = loadImageButton;
+        this.addCommentButton = addCommentButton;
+        this.deleteImageButton = deleteImageButton;
+
+        this.launch = function (){
+            this.launchCreateAlbum();
+            this.launchLoadImage();
+            this.launchAddComment();
+            this.launchDeleteImage();
+        }
+
+        this.launchCreateAlbum = function (){
+            this.createAlbumButton.addEventListener('click', (e) => {
+                e.stopImmediatePropagation();
+                e.preventDefault();
+                const form = document.getElementById('createAlbumForm')
+                //const formdata = new FormData(form);
+
+                makeCall("POST","CreateAlbum",form,function (req){
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    if (req.readyState == XMLHttpRequest.DONE) {
+                        var message = req.responseText;
+                        switch (req.status) {
+                            case 200:
+                                myAlbumsList.show();
+                                break;
+                            case 400:
+                            case 401:
+                            case 500:
+                        }
+                    }
+                })
+            });
+        }
+
+        this.launchLoadImage = function (){
+            this.loadImageButton.addEventListener('click', (e) => {
+                e.stopImmediatePropagation();
+                e.preventDefault();
+                const form = document.getElementById('loadImageForm')
+
+                makeCall("POST","LoadImage",form,function (req){
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    if (req.readyState == XMLHttpRequest.DONE) {
+                        var message = req.responseText;
+                        switch (req.status) {
+                            case 200:
+                                albumDetails.show(selectedAlbumId);//?????
+                                break;
+                            case 400:
+                            case 401:
+                            case 500:
+                        }
+                    }
+                })
+            });
+        }
+
+        this.launchAddComment = function (){
+            this.addCommentButton.addEventListener('click', (e) => {
+                e.stopImmediatePropagation();
+                e.preventDefault();
+                const form = document.getElementById('commentForm')
+
+                const inputElement = document.createElement('input');
+                inputElement.type = 'hidden';
+                inputElement.name = 'idImage';
+                inputElement.value = selectedImage;
+                form.appendChild(inputElement);
+
+                makeCall("POST","AddComment",form,function (req){
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    if (req.readyState == XMLHttpRequest.DONE) {
+                        var message = req.responseText;
+                        switch (req.status) {
+                            case 200:
+                                albumDetails.openModalImageView(selectedImage);
+                                break;
+                            case 400:
+                            case 401:
+                            case 500:
+                        }
+                    }
+                })
+            });
+        }
+
+        this.launchDeleteImage = function (){
+            this.deleteImageButton.addEventListener('click', (e) => {
+                e.stopImmediatePropagation();
+                e.preventDefault();
+                const form = document.createElement('form')
+
+                const inputElement = document.createElement('input');
+                inputElement.type = 'hidden';
+                inputElement.name = 'idImage';
+                inputElement.value = selectedImage;
+                form.appendChild(inputElement);
+
+                const inputElement2 = document.createElement('input');
+                inputElement2.type = 'hidden';
+                inputElement2.name = 'idAlbum';
+                inputElement2.value = selectedAlbumId;
+                form.appendChild(inputElement);
+
+                makeCall("POST","DeleteImage",form,function (req){
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    if (req.readyState == XMLHttpRequest.DONE) {
+                        var message = req.responseText;
+                        switch (req.status) {
+                            case 200:
+                                albumDetails.show(selectedAlbumId);
+                                document.getElementById("myModal").style.display="none";
+                                break;
+                            case 400:
+                            case 401:
+                            case 500:
+                        }
+                    }
+                })
+            });
+        }
+    }
+}
