@@ -31,6 +31,7 @@ public class DeleteImage extends HttpServlet {
         connection = ConnectionHandler.getConnection(getServletContext());
     }
 
+    @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String username =  ((User) request.getSession().getAttribute("user")).getUsername();
         ImageDAO imageDAO = new ImageDAO(connection);
@@ -79,5 +80,10 @@ public class DeleteImage extends HttpServlet {
         }
 
         response.setStatus(HttpServletResponse.SC_OK);
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doPost(request, response);
     }
 }

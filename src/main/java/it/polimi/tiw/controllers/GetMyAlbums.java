@@ -38,17 +38,20 @@ public class GetMyAlbums extends HttpServlet {
         User user = (User) request.getSession().getAttribute("user");
         try {
             albums = albumDAO.getAlbumsByUser(user.getUsername(),false);
-            System.out.println(albums);
         } catch (SQLException | NullPointerException e) {
-            e.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            response.getWriter().println("error");
+            response.getWriter().println("Error while generating homepage");
+            return;
         }
-        Gson gson = new GsonBuilder().setDateFormat("yyyy MMM dd").create();
+        Gson gson = new GsonBuilder().create();
         String json = gson.toJson(albums);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(json);
-        System.out.println("json: "+json);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doGet(request, response);
     }
 }

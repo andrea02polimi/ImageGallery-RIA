@@ -22,13 +22,16 @@ public class GetImage extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String imagePath = request.getParameter("imagePath");
-        System.out.println(imagePath);
 
         File file = new File(imagePath);
-        System.out.println("SONO IN GETIMAGE");
 
         // copy file to output stream
         Files.copy(file.toPath(), response.getOutputStream());
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doGet(request, response);
     }
 
 }

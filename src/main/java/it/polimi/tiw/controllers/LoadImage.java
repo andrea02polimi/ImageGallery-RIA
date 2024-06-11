@@ -61,21 +61,27 @@ public class LoadImage extends HttpServlet {
         System.out.println("description: " + description);
         System.out.println("file: " + filePart);
         if(title == null || title.isEmpty()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Title cannot be empty");
             return;
         }
         if(description == null || description.isEmpty()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Description cannot be empty");
             return;
         }
         if (filePart == null || filePart.getSize() <= 0) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Missing Image File.");
             return;
-        }
-        else{
+        } else{
             String contentType = filePart.getContentType();
             System.out.println("Type " + contentType);
             if (!contentType.startsWith("image")) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().println("File format not permitted.");
                 return;
-            }
-            else {
+            } else {
                 String fileName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
                 System.out.println("Input Filename: " + fileName);
 
@@ -103,18 +109,27 @@ public class LoadImage extends HttpServlet {
                     response.setStatus(HttpServletResponse.SC_OK);
                 }
                 catch (java.nio.file.FileAlreadyExistsException e) {
+                    response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                    response.getWriter().println("File name not permitted.");
                     return;
                 }
                 catch (NoSuchAlgorithmException e) {
-                    response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Hash error");
-                    System.out.println("Hash error");
-                    e.printStackTrace();
+                    response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                    response.getWriter().println("Hash error");
+                    return;
                 }
                 catch (SQLException e) {
+                    response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                    response.getWriter().println("Error in upload Image (DAO)");
                     return;
                 }
             }
         }
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doPost(request, response);
     }
 
 }

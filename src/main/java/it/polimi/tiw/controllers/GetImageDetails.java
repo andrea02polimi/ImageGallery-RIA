@@ -40,22 +40,31 @@ public class GetImageDetails extends HttpServlet {
         List<Comment> comments = null;
         Image image = null;
         String idImageParam = request.getParameter("idImage");
-        int idImage = Integer.parseInt(idImageParam);
+
         try {
+            int idImage = Integer.parseInt(idImageParam);
             image = imageDAO.getImage(idImage);
-        } catch (SQLException | NullPointerException e) {
-            e.printStackTrace();
-        }
-        try {
             comments = commentDAO.getCommentsByImage(idImage);
-        } catch (SQLException | NullPointerException e) {
-            e.printStackTrace();
+        } catch (NumberFormatException e1){
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Wrong idImage parameter!");
+            return;
+        } catch (SQLException e2) {
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Unable to get image's information, please try later");
+            return;
         }
+
         Gson gson = new GsonBuilder().create();
         String json = gson.toJson(new ImageDetails(image, comments));
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(json);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doGet(request, response);
     }
 
 }

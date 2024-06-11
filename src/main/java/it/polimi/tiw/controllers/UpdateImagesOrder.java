@@ -37,12 +37,20 @@ public class UpdateImagesOrder extends HttpServlet {
         String imagesOrderParam = request.getParameter("imageOrder");
         String idAlbumParam = request.getParameter("idAlbum");
 
+        if(isNullOrEmpty(imagesOrderParam)){
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("The order list cannot be empty");
+            return;
+        }
+
         int[] imagesId;
         int idAlbum = -1;
         try{
             imagesId = parse(imagesOrderParam);
             idAlbum = Integer.parseInt(idAlbumParam);
-        } catch (NumberFormatException nf){
+        } catch (NumberFormatException e){
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Wront parameters");
             return;
         }
 
@@ -50,11 +58,23 @@ public class UpdateImagesOrder extends HttpServlet {
             albumDAO.updateOrder(idAlbum);
             cellDAO.updateImagesOrder(imagesId,idAlbum);
         } catch (Exception e) {
-            e.printStackTrace();
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Cannot update order, please try later");
             return;
         }
 
         response.setStatus(HttpServletResponse.SC_OK);
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doPost(request, response);
+    }
+
+    private boolean isNullOrEmpty(String... strings){
+        for(String string : strings)
+            if(string == null || string.isEmpty()) return true;
+        return false;
     }
 
     private int[] parse(String json) throws NumberFormatException {

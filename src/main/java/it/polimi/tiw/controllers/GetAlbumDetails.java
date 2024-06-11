@@ -80,12 +80,10 @@ public class GetAlbumDetails extends HttpServlet {
                 images.add(image);
             }
         }catch (NumberFormatException e1){
-            e1.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().println("Wrong idAlbum parameter!");
             return;
         }catch (SQLException e2){
-            e2.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().println("Error: this idAlbum does not exist!");
             return;
@@ -96,6 +94,10 @@ public class GetAlbumDetails extends HttpServlet {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(json);
-        System.out.println("json ALBUM DETAILS: "+json);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doGet(request, response);
     }
 }

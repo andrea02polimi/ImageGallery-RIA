@@ -287,7 +287,7 @@
             this.imageToAddContainer.innerHTML="";
             document.getElementById('myImagedOrdinabili').innerHTML = "";
 
-            if(album.images[0].idImage === -1){
+            if(album.images.length===1 && album.images[0].idImage === -1){
                 document.getElementById('toBeInvisible').style.display="none";
                 album.images.length = 0;
             }else{
@@ -485,8 +485,14 @@
                                 albumDetails.show(selectedAlbumId);
                                 break;
                             case 400:
+                                showAlert(message);
+                                break;
                             case 401:
+                                showAlert(message);
+                                break;
                             case 500:
+                                showAlert(message);
+                                break;
                         }
                     }
                 })
@@ -514,9 +520,9 @@
                 modal.style.display = "none";
             }
             makeCall("GET", "GetImageDetails?idImage=" + idImage, null, function(req){
-                if (req.readyState == 4) {
+                if (req.readyState === 4) {
                     var message = req.responseText;
-                    if (req.status == 200) {
+                    if (req.status === 200) {
                         var imageDetails = JSON.parse(message);
 
                         self.modalImage.src="GetImage?imagePath=" + encodeURIComponent(imageDetails.image.path);
@@ -549,6 +555,12 @@
                         document.getElementById('modalImageTitle').textContent = imageDetails.image.title;
 
                         self.modal.style.display = "block";
+                    }else if (req.status === 403) {
+                        window.location.href = req.getResponseHeader("Location");
+                        window.sessionStorage.removeItem('username');
+                    }
+                    else {
+                        showAlert(message);
                     }
                 }
             });
@@ -620,8 +632,14 @@
                                 albumDetails.show(selectedAlbumId);//?????
                                 break;
                             case 400:
+                                showAlert(message);
+                                break;
                             case 401:
+                                showAlert(message);
+                                break;
                             case 500:
+                                showAlert(message);
+                                break;
                         }
                     }
                 })
