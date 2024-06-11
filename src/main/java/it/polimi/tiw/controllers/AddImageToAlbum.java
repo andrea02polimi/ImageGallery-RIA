@@ -32,7 +32,6 @@ public class AddImageToAlbum extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        System.out.println("SONO IN ADDIMAGE");
         String idImageParam;
         String idAlbumParam;
         String username =  ((User) request.getSession().getAttribute("user")).getUsername();
@@ -44,22 +43,37 @@ public class AddImageToAlbum extends HttpServlet {
         try{
             idImage = Integer.parseInt(idImageParam);
             idAlbum = Integer.parseInt(idAlbumParam);
-        } catch(NumberFormatException | NullPointerException e){
-            e.printStackTrace();
+        } catch(NumberFormatException e){
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Wrong parameters");
             return;
         }
         try {
-            if(!albumDAO.getUserOfAlbum(idAlbum).equals(username)){
+            if(albumDAO.getUserOfAlbum(idAlbum)==null){
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().println("This idAlbum does not exist!");
                 return;
             }
-            //cellDAO.addImageIntoAlbum(idImage,idAlbum);//se ordine personalizzato aggiungere in coda, no, in ogni caso aggiungo in coda
+
+            if(!albumDAO.getUserOfAlbum(idAlbum).equals(username)){
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().println("It's not your album, tou can't add image to this album!");
+                return;
+            }
+
             int position = cellDAO.getLastPosition(idAlbum);
             cellDAO.addImageInAlbum(idAlbum,idImage,position+1);
         } catch (SQLException e) {
-            e.printStackTrace();
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Unable to add to album, please try later");
             return;
         }
         System.out.println("Aggiunto " + idImage + " all'album "+idAlbum+"!!!!");
         response.setStatus(HttpServletResponse.SC_OK);
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doPost(request, response);
     }
 }

@@ -360,12 +360,17 @@
                             var message = req.responseText;
                             switch (req.status) {
                                 case 200:
-                                    //console.log(formData);
                                     albumDetails.show(album.album.idAlbum);
                                     break;
                                 case 400:
+                                    showAlert(message);
+                                    break;
                                 case 401:
+                                    showAlert(message);
+                                    break;
                                 case 500:
+                                    showAlert(message);
+                                    break;
                             }
                         }
                     })
