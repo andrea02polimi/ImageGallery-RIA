@@ -38,20 +38,41 @@ public class AddComment extends HttpServlet {
         comment = request.getParameter("comment");
         idImageParam = request.getParameter("idImage");
         int idImage;
+
+
         try {
             idImage = Integer.parseInt(idImageParam);
         } catch (NumberFormatException e){
-            e.printStackTrace();
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Wrong idImage parameter!");
+            return;
+        }
+
+        if(isNullOrEmpty(comment)) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Comment can not be empty!");
             return;
         }
 
         try {
             commentDAO.createComment(username, comment, idImage);
         } catch (SQLException e) {
-            e.printStackTrace();
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Unable to add comment, please try later");
             return;
         }
 
         response.setStatus(HttpServletResponse.SC_OK);
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doPost(request, response);
+    }
+
+    private boolean isNullOrEmpty(String... strings){
+        for(String string : strings)
+            if(string == null || string.isEmpty()) return true;
+        return false;
     }
 }

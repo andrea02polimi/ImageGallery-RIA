@@ -163,6 +163,7 @@
                     }
                     // Aggiorna l'elemento selezionato con quello appena cliccato
                     selectedAlbum = row;
+                    selectedAlbumId = album.idAlbum;
 
                     // Aggiunge la classe 'active' all'elemento appena cliccato
                     row.classList.add("active");
@@ -288,6 +289,7 @@
 
             if(album.images[0].idImage === -1){
                 document.getElementById('toBeInvisible').style.display="none";
+                album.images.length = 0;
             }else{
                 document.getElementById('toBeInvisible').style.display="block";
             }
@@ -637,8 +639,14 @@
                                 albumDetails.openModalImageView(selectedImage);
                                 break;
                             case 400:
+                                showAlert(message);
+                                break;
                             case 401:
+                                showAlert(message);
+                                break;
                             case 500:
+                                showAlert(message);
+                                break;
                         }
                     }
                 })
@@ -692,6 +700,11 @@
         alertContainer.removeAttribute("hidden");
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (document.getElementById('myModal').style.display == "block") {
+            document.getElementById('myModal').scrollTo({ top: 0, behavior: 'smooth' });
+            document.getElementById('myModal').appendChild(alertContainer);
+        }
 
     }
 }
