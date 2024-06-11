@@ -60,5 +60,6 @@
       </library>
     </orderEntry>
     <orderEntry type="library" name="Java EE 6-Java EE 6" level="project" />
+    <orderEntry type="library" name="commons-io-2.16.1" level="project" />
   </component>
 </module>

@@ -171,7 +171,6 @@ public class AlbumDAO {
 				throw new SQLException("No record found for idAlbum: " + idAlbum);
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
 			throw new SQLException(e);
 		} finally {
 			if (resultSet != null) {

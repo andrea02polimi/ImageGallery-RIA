@@ -66,12 +66,18 @@
         this.show = function(){
             var self = this;
             makeCall("GET", "GetMyAlbums", null, function (req){
-                if(req.readyState == 4){
+                if(req.readyState === 4){
                     var message = req.responseText;
-                    if(req.status == 200) {
+                    if(req.status === 200) {
                         console.log(message);
                         var myAlbums = JSON.parse(message);
                         self.update(myAlbums);
+                    }else if (req.status === 403) {
+                        window.location.href = req.getResponseHeader("Location");
+                        window.sessionStorage.removeItem('username');
+                    }
+                    else {
+                        showAlert("Error while getting your albums");
                     }
                 }
             })
@@ -119,12 +125,18 @@
         this.show = function(){
             const self = this;
             makeCall("GET", "GetOtherAlbums", null, function (req){
-                if(req.readyState == 4){
+                if(req.readyState === 4){
                     const message = req.responseText;
-                    if(req.status == 200) {
+                    if(req.status === 200) {
                         console.log(message);
                         const otherAlbums = JSON.parse(message);
                         self.update(otherAlbums);
+                    }else if (req.status === 403) {
+                        window.location.href = req.getResponseHeader("Location");
+                        window.sessionStorage.removeItem('username');
+                    }
+                    else {
+                        showAlert("Error while getting other's albums");
                     }
                 }
             })
@@ -191,13 +203,13 @@
         this.imageToAddContainer = imageToAddContainer;
 
         this.show = function (idAlbum) {
-            document.getElementById('containerToHideInitially').style.display="block";
+
             var self = this;
             this.thumbnails = [];
             makeCall("GET", "GetAlbumDetails?idAlbum="+idAlbum, null,function (req){
-                if(req.readyState == 4){
+                if(req.readyState === 4){
                     var message = req.responseText;
-                    if (req.status == 200) {
+                    if (req.status === 200) {
                         var albumDetails = JSON.parse(message);
                         for (let i = 0; i < albumDetails.albumImages.length; i++) {
                             let img = new Image();
@@ -208,12 +220,19 @@
                             self.thumbnails.push(img);
                         }
                         self.update(albumDetails, 0);
+                    }else if (req.status === 403) {
+                        window.location.href = req.getResponseHeader("Location");
+                        window.sessionStorage.removeItem('username');
+                    }
+                    else {
+                        showAlert(message);
                     }
                 }
             })
         }
 
         this.update = function(album, start_index){
+            document.getElementById('containerToHideInitially').style.display="block";
 
             this.albumTitle.innerHTML = "";
             console.log(album.album.title);
@@ -265,6 +284,14 @@
             }
 
             this.imageToAddContainer.innerHTML="";
+            document.getElementById('myImagedOrdinabili').innerHTML = "";
+
+            if(album.images[0].idImage === -1){
+                document.getElementById('toBeInvisible').style.display="none";
+            }else{
+                document.getElementById('toBeInvisible').style.display="block";
+            }
+
             for(let i = 0; i < album.images.length; i++){
                 // Creare i vari elementi per la card
                 const card = document.createElement('div');
@@ -654,5 +681,17 @@
                 })
             });
         }
+    }
+
+
+    function showAlert(message) {
+        const alertContainer = document.getElementById("alertWindow");
+        const alertMessage = document.getElementById("alertMessage");
+
+        alertMessage.textContent = message;
+        alertContainer.removeAttribute("hidden");
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
     }
 }

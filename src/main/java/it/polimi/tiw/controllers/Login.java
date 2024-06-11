@@ -39,6 +39,12 @@ public class Login extends HttpServlet {
 		String usrn = req.getParameter("username");
 		String pwd = req.getParameter("pwd");
 
+		if (usrn == null || pwd == null || usrn.isEmpty() || pwd.isEmpty() ) {
+			resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+			resp.getWriter().println("All fields must be filled in");
+			return;
+		}
+
 		UserDAO userDAO = new UserDAO(connection);
 
 		User user;
@@ -47,7 +53,7 @@ public class Login extends HttpServlet {
 			user = userDAO.checkCredentials(usrn, Security.hashPassword(pwd));
 		} catch (SQLException e) {
 			resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-			resp.getWriter().println("Not possible to check credentials");
+			resp.getWriter().println("Internal server error, retry later");
 			return;
 		}
 

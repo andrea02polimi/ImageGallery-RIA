@@ -45,71 +45,53 @@ public class GetAlbumDetails extends HttpServlet {
 
         List<Image> albumImages = new ArrayList<>();
         List<Image> images = new ArrayList<>();
-
-
-
-
-
-        Boolean defaultOrder = true;
-        int id = Integer.parseInt(request.getParameter("idAlbum"));
-        try {
-            defaultOrder = albumDAO.isDefaultOrder(id);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-
-
-
-
-
-        try {
-            images = imageDAO.getImagesByUsername(user.getUsername());
-        } catch (SQLException e) {
-            System.out.println(e);
-        }
         List<Integer> imagesId;
         Album album = null;
         String idAlbumParameter = request.getParameter("idAlbum");
         int idAlbum;
+
+        boolean defaultOrder = true;
+
+
         try {
             idAlbum = Integer.parseInt(idAlbumParameter);
+            defaultOrder = albumDAO.isDefaultOrder(idAlbum);
+            images = imageDAO.getImagesByUsername(user.getUsername());
             album = albumDAO.getAlbumByID(idAlbum);
-
-
-
             if(defaultOrder){
                 albumImages = imageDAO.getSortedImagesList(idAlbum);
             }else{
                 albumImages = imageDAO.getPersonalizedImagesList(idAlbum);
             }
-
-
-
             //se è il mio album ci posso caricare le mie immagini
             if(albumDAO.getUserOfAlbum(idAlbum).equals(user.getUsername())) {
-                try {
-                    imagesId = cellDAO.getIdImagesByAlbum(idAlbum);
-                    for(int i=0; i<imagesId.size(); i++) {
-                        for(int j=0; j<images.size(); j++) {
-                            if(imagesId.get(i)==images.get(j).getIdImage()) {
-                                images.remove(j);
-                            }
+                imagesId = cellDAO.getIdImagesByAlbum(idAlbum);
+                for(int i=0; i<imagesId.size(); i++) {
+                    for(int j=0; j<images.size(); j++) {
+                        if(imagesId.get(i)==images.get(j).getIdImage()) {
+                            images.remove(j);
                         }
                     }
-
-                } catch (NumberFormatException | SQLException e1) {
-                    // TODO Auto-generated catch block
-                    e1.printStackTrace();
                 }
             } else {
                 images = new ArrayList<>();
+                Image image = new Image();
+                image.setIdImage(-1);
+                images.add(image);
             }
-        } catch (SQLException | NumberFormatException | NullPointerException ex){
-            ex.printStackTrace();
+        }catch (NumberFormatException e1){
+            e1.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            response.getWriter().println("Error");
+            response.getWriter().println("Wrong idAlbum parameter!");
+            return;
+        }catch (SQLException e2){
+            e2.printStackTrace();
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Error: this idAlbum does not exist!");
+            return;
         }
-        Gson gson = new GsonBuilder().setDateFormat("yyyy MMM dd").create();
+
+        Gson gson = new GsonBuilder().create();
         String json = gson.toJson(new AlbumDetails(album, albumImages, images));
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
