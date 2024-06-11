@@ -1,5 +1,6 @@
 package it.polimi.tiw.controllers;
 
+import it.polimi.tiw.beans.User;
 import it.polimi.tiw.dao.CellDAO;
 import it.polimi.tiw.dao.ImageDAO;
 import it.polimi.tiw.utils.ConnectionHandler;
@@ -31,31 +32,50 @@ public class DeleteImage extends HttpServlet {
     }
 
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        String username =  ((User) request.getSession().getAttribute("user")).getUsername();
         ImageDAO imageDAO = new ImageDAO(connection);
         CellDAO cellDAO = new CellDAO(connection);
 
-        String imageId = null;
+        String idImageParam = null;
         //String albumId = null;
 
 
-        imageId = request.getParameter("idImage");
+        idImageParam = request.getParameter("idImage");
         //albumId = request.getParameter("idAlbum");
 
         try {
+            int idImage = Integer.parseInt(idImageParam);
 
-            List<Integer> albums = cellDAO.getIdAlbumsByImage(Integer.parseInt(imageId));//???? una lista? ah devo eliminare quella immagine da tutte le liste degli album in cui c'è
+            if(imageDAO.getUserOfImage(idImage)==null){
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().println("This idImage does not exist!");
+                return;
+            }
+
+            if(!imageDAO.getUserOfImage(idImage).equals(username)){
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().println("It's not your image, you can't delete it!");
+                return;
+            }
+
+            List<Integer> albums = cellDAO.getIdAlbumsByImage(idImage);//???? una lista? ah devo eliminare quella immagine da tutte le liste degli album in cui c'è
 
             for(int album : albums) {
-                int imgPos = cellDAO.getPosition(Integer.parseInt(imageId), album);
+                int imgPos = cellDAO.getPosition(idImage, album);
                 cellDAO.alignPositions(imgPos, album);
             }
 
             //devo ritornare all'album, per farlo mi serve l'id dell'album a cui apparteneva prima l'immagine
-            imageDAO.deleteImage(Integer.parseInt(imageId));
+            imageDAO.deleteImage(idImage);
 
-        } catch (NumberFormatException | SQLException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+        } catch (NumberFormatException e1) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Wrong parameter");
+            return;
+        } catch (SQLException e2) {
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Unable to delete image, please try later");
+            return;
         }
 
         response.setStatus(HttpServletResponse.SC_OK);

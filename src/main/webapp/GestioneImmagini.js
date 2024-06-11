@@ -693,8 +693,14 @@
                                 document.getElementById("myModal").style.display="none";
                                 break;
                             case 400:
+                                showAlert(message);
+                                break;
                             case 401:
+                                showAlert(message);
+                                break;
                             case 500:
+                                showAlert(message);
+                                break;
                         }
                     }
                 })
