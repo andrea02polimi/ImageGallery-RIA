@@ -590,8 +590,14 @@
                                 myAlbumsList.show();
                                 break;
                             case 400:
+                                showAlert(message);
+                                break;
                             case 401:
+                                showAlert(message);
+                                break;
                             case 500:
+                                showAlert(message);
+                                break;
                         }
                     }
                 })

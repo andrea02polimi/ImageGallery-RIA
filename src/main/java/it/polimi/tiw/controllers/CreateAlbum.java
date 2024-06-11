@@ -36,14 +36,32 @@ public class CreateAlbum extends HttpServlet {
         username =  ((User) request.getSession().getAttribute("user")).getUsername();
         title = request.getParameter("albumTitle");
 
+        if(isNullOrEmpty(title)){
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Title can not be empty!");
+            return;
+        }
+
         AlbumDAO albumDAO = new AlbumDAO(connection);
         try {
             albumDAO.createAlbum(title, username);
         } catch (SQLException e) {
-            e.printStackTrace();
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Unable to add album, please try later");
             return;
         }
 
         response.setStatus(HttpServletResponse.SC_OK);
+    }
+
+    private boolean isNullOrEmpty(String... strings){
+        for(String string : strings)
+            if(string == null || string.isEmpty()) return true;
+        return false;
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doPost(request, response);
     }
 }
