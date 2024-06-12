@@ -8,6 +8,7 @@
     let selectedAlbumId;
     let selectedImage;
     let formButtonOrchestrator;
+    let startIndexBkp;
 
     window.addEventListener("load", () => {
         if (sessionStorage.getItem("username") == null) {
@@ -220,7 +221,12 @@
                             img.title = albumDetails.albumImages[i].title;
                             self.thumbnails.push(img);
                         }
-                        self.update(albumDetails, 0);
+                        if(selectedAlbumId === idAlbum){
+                            self.update(albumDetails,startIndexBkp);
+                        }else{
+                            self.update(albumDetails, 0);
+                        }
+
                     }else if (req.status === 403) {
                         window.location.href = req.getResponseHeader("Location");
                         window.sessionStorage.removeItem('username');
@@ -233,6 +239,8 @@
         }
 
         this.update = function(album, start_index){
+            startIndexBkp = start_index;
+
             document.getElementById('containerToHideInitially').style.display="block";
 
             this.albumTitle.innerHTML = "";
@@ -662,6 +670,7 @@
                         switch (req.status) {
                             case 200:
                                 albumDetails.show(selectedAlbumId);//?????
+                                //albumDetails.update(selectedAlbumId, startIndexBkp);
                                 break;
                             case 400:
                                 showAlert(message);
