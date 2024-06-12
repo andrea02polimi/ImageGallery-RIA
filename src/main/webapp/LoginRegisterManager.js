@@ -1,6 +1,27 @@
+//quando ricarico la pagina ripulisco tutti i campi
+window.addEventListener("load", () => {
+  let username = document.getElementById('registerUsername');
+  let email = document.getElementById('registerInputEmail');
+  let password = document.getElementById('registerPassword');
+  let repeatPassword = document.getElementById('registerRepeatPassword');
+
+  let loginUsername = document.getElementById('loginUsername');
+  let loginPass = document.getElementById('loginPass');
+
+  username.value = '';
+  email.value = '';
+  password.value = '';
+  repeatPassword.value = '';
+
+  loginUsername.value = '';
+  loginPass.value = '';
+
+}, false);
+
 (function() { // avoid variables ending up in the global scope
 
   document.getElementById("login-button").addEventListener('click', (e) => {
+    e.preventDefault();
 
     let form = document.getElementById("loginForm");
 
@@ -67,27 +88,8 @@
 
 (function() {
 
-  //quando ricarico la pagina ripulisco tutti i campi
-  window.addEventListener("load", () => {
-    let username = document.getElementById('registerUsername');
-    let email = document.getElementById('registerInputEmail');
-    let password = document.getElementById('registerPassword');
-    let repeatPassword = document.getElementById('registerRepeatPassword');
-
-    let loginUsername = document.getElementById('loginUsername');
-    let loginPass = document.getElementById('loginPass');
-
-    username.value = '';
-    email.value = '';
-    password.value = '';
-    repeatPassword.value = '';
-
-    loginUsername.value = '';
-    loginPass.value = '';
-
-  }, false);
-
   document.getElementById("registerbtn").addEventListener('click', (e) => {
+    e.preventDefault();
 
     let form = document.getElementById("registerForm");
 
