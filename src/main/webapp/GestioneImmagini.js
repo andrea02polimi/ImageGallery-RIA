@@ -268,20 +268,52 @@
 
             if(start_index>0){
                 precButton.classList.remove('invisible');
+
+                // Rimuovo qualsiasi ascoltatore di eventi precedente
+                let new_precButton = precButton.cloneNode(true);
+                precButton.parentNode.replaceChild(new_precButton, precButton);
+                precButton = new_precButton;
+
                 precButton.addEventListener('click', (e) => {
                     albumDetails.update(album, start_index-5);
                 })
             }else{
                 precButton.classList.add('invisible');
+
+                // Rimuovo qualsiasi ascoltatore di eventi precedente
+                let new_precButton = precButton.cloneNode(true);
+                precButton.parentNode.replaceChild(new_precButton, precButton);
+                precButton = new_precButton;
+
+                // Aggiungo l'ascoltatore di eventi per mostrare un messaggio di allerta
+                precButton.addEventListener('click', (e) => {
+                    showAlert("No more images to show!!");
+                });
             }
 
             if(start_index+5<this.thumbnails.length) {
                 succButton.classList.remove('invisible');
+
+                // Rimuovo qualsiasi ascoltatore di eventi precedente
+                let new_succButton = succButton.cloneNode(true);
+                succButton.parentNode.replaceChild(new_succButton, succButton);
+                succButton = new_succButton;
+
                 succButton.addEventListener('click', (e) => {
                     albumDetails.update(album, start_index+5);
                 })
             }else{
                 succButton.classList.add('invisible');
+
+                // Rimuovo qualsiasi ascoltatore di eventi precedente
+                let new_succButton = succButton.cloneNode(true);
+                succButton.parentNode.replaceChild(new_succButton, succButton);
+                succButton = new_succButton;
+
+                // Aggiungo l'ascoltatore di eventi per mostrare un messaggio di allerta
+                succButton.addEventListener('click', (e) => {
+                    showAlert("No more images to show!!");
+                });
             }
 
             this.imageToAddContainer.innerHTML="";
@@ -386,7 +418,7 @@
 
             document.getElementById('myImagedOrdinabili').innerHTML = "";
 
-            for(let i = start_index; i < this.thumbnails.length; i++) {
+            for(let i = 0; i < this.thumbnails.length; i++) {
                 let row = document.createElement("tr");
                 row.draggable = true;
                 row.setAttribute("idImage", this.thumbnails[i].id);
