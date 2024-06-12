@@ -662,6 +662,19 @@
                 e.preventDefault();
                 const form = document.getElementById('loadImageForm')
 
+                let imageTitle = document.getElementById('imageTitle');
+                let imageDescription = document.getElementById('imageDescription');
+
+                let formData = null;
+                if(imageTitle!==null && imageDescription!==null){
+                    // Salvo i valori dei campi del form
+                    formData = {
+                        imageTitle: imageTitle.value,
+                        imageDescription: imageDescription.value,
+                    };
+                }
+
+
                 makeCall("POST","LoadImage",form,function (req){
                     e.stopImmediatePropagation();
                     e.preventDefault();
@@ -671,15 +684,32 @@
                             case 200:
                                 albumDetails.show(selectedAlbumId);//?????
                                 //albumDetails.update(selectedAlbumId, startIndexBkp);
+
+                                //let imageTitle = document.getElementById('imageTitle');
+                                //let imageDescription = document.getElementById('imageDescription');
+                                imageTitle.value = '';
+                                imageDescription.value = '';
                                 break;
                             case 400:
                                 showAlert(message);
+                                if(formData!==null){
+                                    imageTitle.value = formData.imageTitle;
+                                    imageDescription.value = formData.imageDescription;
+                                }
                                 break;
                             case 401:
                                 showAlert(message);
+                                if(formData!==null){
+                                    imageTitle.value = formData.imageTitle;
+                                    imageDescription.value = formData.imageDescription;
+                                }
                                 break;
                             case 500:
                                 showAlert(message);
+                                if(formData!==null){
+                                    imageTitle.value = formData.imageTitle;
+                                    imageDescription.value = formData.imageDescription;
+                                }
                                 break;
                         }
                     }

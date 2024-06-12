@@ -7,11 +7,14 @@
     let username = document.getElementById('loginUsername');
     let password = document.getElementById('loginPass');
 
-    // Salvo i valori dei campi del form
-    let formData = {
-      username: username.value,
-      password: password.value,
-    };
+    let formData = null;
+    if(username!=null && password!=null){
+      // Salvo i valori dei campi del form
+      formData = {
+        username: username.value,
+        password: password.value
+      };
+    }
 
 
     if (form.checkValidity()) {
@@ -28,23 +31,29 @@
                 case 400: // bad request
                   document.getElementById("LoginErrormessage").textContent = message;
                   document.getElementById("LoginErrormessage").hidden = false;
-                  // Ripristina i valori dei campi del form
-                  username.value = formData.username;
-                  password.value = formData.password;
+                  if(formData!==null){
+                    // Ripristina i valori dei campi del form
+                    username.value = formData.username;
+                    password.value = formData.password;
+                  }
                   break;
                 case 401: // unauthorized
                   document.getElementById("LoginErrormessage").textContent = message;
                   document.getElementById("LoginErrormessage").hidden = false;
-                  // Ripristina i valori dei campi del form
-                  username.value = formData.username;
-                  password.value = formData.password;
+                  if(formData!==null){
+                    // Ripristina i valori dei campi del form
+                    username.value = formData.username;
+                    password.value = formData.password;
+                  }
                   break;
                 case 500: // server error
                   document.getElementById("LoginErrormessage").textContent = message;
                   document.getElementById("LoginErrormessage").hidden = false;
-                  // Ripristina i valori dei campi del form
-                  username.value = formData.username;
-                  password.value = formData.password;
+                  if(formData!==null){
+                    // Ripristina i valori dei campi del form
+                    username.value = formData.username;
+                    password.value = formData.password;
+                  }
                   break;
               }
             }
@@ -88,13 +97,16 @@
     let password = document.getElementById('registerPassword');
     let repeatPassword = document.getElementById('registerRepeatPassword');
 
-    // Salvo i valori dei campi del form
-    let formData = {
-      username: username.value,
-      email: email.value,
-      password: password.value,
-      repeatPassword: repeatPassword.value
-    };
+    let formData = null;
+    if(username!==null && email!==null && password!==null && repeatPassword!=null ){
+      // Salvo i valori dei campi del form
+      formData = {
+        username: username.value,
+        email: email.value,
+        password: password.value,
+        repeatPassword: repeatPassword.value
+      };
+    }
 
 
     if (form.checkValidity()) {
@@ -112,12 +124,13 @@
                   document.getElementById("RegisterErrormessage").textContent = message;
                   document.getElementById("RegisterErrormessage").hidden = false;
 
-                  // Ripristina i valori dei campi del form
-                  username.value = formData.username;
-                  email.value = formData.email;
-                  password.value = formData.password;
-                  repeatPassword.value = formData.repeatPassword;
-
+                  if(formData!==null){
+                    // Ripristina i valori dei campi del form
+                    username.value = formData.username;
+                    email.value = formData.email;
+                    password.value = formData.password;
+                    repeatPassword.value = formData.repeatPassword;
+                  }
                   break;
                 case 500: // server error
                   document.getElementById("RegisterErrormessage").textContent = message;
