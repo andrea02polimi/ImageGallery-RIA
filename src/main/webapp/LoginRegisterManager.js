@@ -4,6 +4,16 @@
 
     let form = document.getElementById("loginForm");
 
+    let username = document.getElementById('loginUsername');
+    let password = document.getElementById('loginPass');
+
+    // Salvo i valori dei campi del form
+    let formData = {
+      username: username.value,
+      password: password.value,
+    };
+
+
     if (form.checkValidity()) {
       makeCall("POST", 'Login', form,
           function(req) {
@@ -18,14 +28,23 @@
                 case 400: // bad request
                   document.getElementById("LoginErrormessage").textContent = message;
                   document.getElementById("LoginErrormessage").hidden = false;
+                  // Ripristina i valori dei campi del form
+                  username.value = formData.username;
+                  password.value = formData.password;
                   break;
                 case 401: // unauthorized
                   document.getElementById("LoginErrormessage").textContent = message;
                   document.getElementById("LoginErrormessage").hidden = false;
+                  // Ripristina i valori dei campi del form
+                  username.value = formData.username;
+                  password.value = formData.password;
                   break;
                 case 500: // server error
                   document.getElementById("LoginErrormessage").textContent = message;
                   document.getElementById("LoginErrormessage").hidden = false;
+                  // Ripristina i valori dei campi del form
+                  username.value = formData.username;
+                  password.value = formData.password;
                   break;
               }
             }
@@ -39,9 +58,44 @@
 
 (function() {
 
+  //quando ricarico la pagina ripulisco tutti i campi
+  window.addEventListener("load", () => {
+    let username = document.getElementById('registerUsername');
+    let email = document.getElementById('registerInputEmail');
+    let password = document.getElementById('registerPassword');
+    let repeatPassword = document.getElementById('registerRepeatPassword');
+
+    let loginUsername = document.getElementById('loginUsername');
+    let loginPass = document.getElementById('loginPass');
+
+    username.value = '';
+    email.value = '';
+    password.value = '';
+    repeatPassword.value = '';
+
+    loginUsername.value = '';
+    loginPass.value = '';
+
+  }, false);
+
   document.getElementById("registerbtn").addEventListener('click', (e) => {
 
     let form = document.getElementById("registerForm");
+
+
+    let username = document.getElementById('registerUsername');
+    let email = document.getElementById('registerInputEmail');
+    let password = document.getElementById('registerPassword');
+    let repeatPassword = document.getElementById('registerRepeatPassword');
+
+    // Salvo i valori dei campi del form
+    let formData = {
+      username: username.value,
+      email: email.value,
+      password: password.value,
+      repeatPassword: repeatPassword.value
+    };
+
 
     if (form.checkValidity()) {
       makeCall("POST", 'Register', form,
@@ -57,6 +111,13 @@
                 case 400: // bad request
                   document.getElementById("RegisterErrormessage").textContent = message;
                   document.getElementById("RegisterErrormessage").hidden = false;
+
+                  // Ripristina i valori dei campi del form
+                  username.value = formData.username;
+                  email.value = formData.email;
+                  password.value = formData.password;
+                  repeatPassword.value = formData.repeatPassword;
+
                   break;
                 case 500: // server error
                   document.getElementById("RegisterErrormessage").textContent = message;

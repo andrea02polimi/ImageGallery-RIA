@@ -70,6 +70,11 @@ public class Login extends HttpServlet {
 	}
 
 	@Override
+	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		doPost(request,response);
+	}
+
+	@Override
 	public void destroy() {
 		try{
 			ConnectionHandler.closeConnection(connection);
