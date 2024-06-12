@@ -37,6 +37,14 @@ public class UpdateImagesOrder extends HttpServlet {
         String imagesOrderParam = request.getParameter("imageOrder");
         String idAlbumParam = request.getParameter("idAlbum");
 
+        Gson gson = new Gson();
+        String[] imagesOrder = gson.fromJson(imagesOrderParam, String[].class);
+        if(imagesOrder.length==0){
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("The order list cannot be empty");
+            return;
+        }
+
         if(isNullOrEmpty(imagesOrderParam)){
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             response.getWriter().println("The order list cannot be empty");

@@ -49,6 +49,8 @@ public class LoadImage extends HttpServlet {
         String description = null;
         String imagePath = null;
 
+        ImageDAO imageDAO = new ImageDAO(connection);
+
         User user = (User) request.getSession().getAttribute("user");
         username = user.getUsername();
         title = request.getParameter("imageTitle");
@@ -65,6 +67,19 @@ public class LoadImage extends HttpServlet {
             response.getWriter().println("Title cannot be empty");
             return;
         }
+
+        try {
+            if(imageDAO.titleUsed(username,title)){
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().println("Title already used, please choose another one!");
+                return;
+            }
+        } catch (SQLException e) {
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Error in Image (DAO), please try later");
+            return;
+        }
+
         if(description == null || description.isEmpty()) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             response.getWriter().println("Description cannot be empty");
@@ -103,7 +118,6 @@ public class LoadImage extends HttpServlet {
                     File destination = new File(newPath);
                     file.renameTo(destination);
 
-                    ImageDAO imageDAO = new ImageDAO(connection);
                     imageDAO.uploadImage(username, title, description, newPath);
                     System.out.println("File saved correctly!");
                     response.setStatus(HttpServletResponse.SC_OK);
