@@ -99,6 +99,7 @@ window.addEventListener("load", () => {
     let password = document.getElementById('registerPassword');
     let repeatPassword = document.getElementById('registerRepeatPassword');
 
+
     let formData = null;
     if(username!==null && email!==null && password!==null && repeatPassword!=null ){
       // Salvo i valori dei campi del form
@@ -108,6 +109,20 @@ window.addEventListener("load", () => {
         password: password.value,
         repeatPassword: repeatPassword.value
       };
+
+      repeatPassword.setCustomValidity("");
+      email.setCustomValidity("");
+      const regex = new RegExp("^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,7}$");
+      if(!regex.exec(email.value)){
+        email.setCustomValidity("Wrong email format");
+        form.reportValidity();
+        return false;
+      }
+      if(password.value!==repeatPassword.value){
+        repeatPassword.setCustomValidity("The two passwords must be identical");
+        form.reportValidity();
+        return false;
+      }
     }
 
 
