@@ -99,6 +99,9 @@
                             <div class="modal-title display-6 text-center" id="modalImageTitle">Modal title</div>
                             <div class="text-center">
                                 <img class="img-fluid" id="modalImage"/>
+                                <p id="modalImageDescription" class="mt-2">Image description goes here</p>
+                                <p id="modalImageDate" class="text-muted">Uploaded on: date</p>
+                                <p id="modalImageUploader" class="text-muted">Uploaded by: username</p>
                             </div>
                             <ul id="commentList" style="max-height: 200px; overflow-y: auto;">
                             </ul>
@@ -135,6 +138,7 @@
                                          </table>
                                          <div class="mt-4 text-center">
                                              <input type="button" class="btn btn-danger" value = "Update order" id="updateOrderButton" hidden/>
+                                             <input type="button" class="btn btn-secondary" value="Return default order" id="returnDefaultOrderButton"/>
                                          </div>
                                      </div>
                                  </div>

@@ -13,6 +13,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.Connection;
+import java.sql.SQLException;
 
 @WebServlet("/UpdateImagesOrder")
 @MultipartConfig
@@ -34,8 +35,42 @@ public class UpdateImagesOrder extends HttpServlet {
         CellDAO cellDAO = new CellDAO(connection);
         AlbumDAO albumDAO = new AlbumDAO(connection);
 
+        int[] imagesId;
+        int idAlbum = -1;
+
         String imagesOrderParam = request.getParameter("imageOrder");
         String idAlbumParam = request.getParameter("idAlbum");
+
+        try{
+            idAlbum = Integer.parseInt(idAlbumParam);
+        } catch (NumberFormatException e){
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Wrong parameters");
+            return;
+        }
+
+        System.out.println(imagesOrderParam);
+        if(imagesOrderParam.equals("returnDefault")){
+            try {
+                if(albumDAO.isDefaultOrder(idAlbum)){
+                    response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                    response.getWriter().println("Already default order");
+                    return;
+                }
+            } catch (SQLException e) {
+                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                response.getWriter().println("Cannot update order, please try later");
+                return;
+            }
+            try {
+                albumDAO.updateOrder(idAlbum, true);
+                return;
+            } catch (SQLException e) {
+                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                response.getWriter().println("Cannot update order, please try later");
+                return;
+            }
+        }
 
         Gson gson = new Gson();
         String[] imagesOrder = gson.fromJson(imagesOrderParam, String[].class);
@@ -51,19 +86,18 @@ public class UpdateImagesOrder extends HttpServlet {
             return;
         }
 
-        int[] imagesId;
-        int idAlbum = -1;
+
         try{
             imagesId = parse(imagesOrderParam);
             idAlbum = Integer.parseInt(idAlbumParam);
         } catch (NumberFormatException e){
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            response.getWriter().println("Wront parameters");
+            response.getWriter().println("Wrong parameters");
             return;
         }
 
         try {
-            albumDAO.updateOrder(idAlbum);
+            albumDAO.updateOrder(idAlbum,false);
             cellDAO.updateImagesOrder(imagesId,idAlbum);
         } catch (Exception e) {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);

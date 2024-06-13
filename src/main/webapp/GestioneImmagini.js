@@ -28,7 +28,8 @@
                 document.getElementById("createAlbumButton"),
                 document.getElementById('loadImageButton'),
                 document.getElementById('addCommentButton'),
-                document.getElementById('deleteImageButton')
+                document.getElementById('deleteImageButton'),
+                document.getElementById('returnDefaultOrderButton')
             );
             albumDetails = new AlbumDetails(
                 document.getElementById("albumName"),
@@ -592,7 +593,12 @@
                             commentList.appendChild(commentElement);
                         }
 
+                        console.log(imageDetails);
+
                         document.getElementById('modalImageTitle').textContent = imageDetails.image.title;
+                        document.getElementById('modalImageDescription').textContent = "Description: " + imageDetails.image.description;
+                        document.getElementById('modalImageDate').textContent = "Uploaded on date: " + imageDetails.image.date;
+                        document.getElementById('modalImageUploader').textContent = "Uploaded by: " + imageDetails.image.user;
 
                         self.modal.style.display = "block";
                     }else if (req.status === 403) {
@@ -611,18 +617,21 @@
         createAlbumButton,
         loadImageButton,
         addCommentButton,
-        deleteImageButton
+        deleteImageButton,
+        returnDefaultOrderButton
     ){
         this.createAlbumButton = createAlbumButton;
         this.loadImageButton = loadImageButton;
         this.addCommentButton = addCommentButton;
         this.deleteImageButton = deleteImageButton;
+        this.returnDefaultOrderButton = returnDefaultOrderButton;
 
         this.launch = function (){
             this.launchCreateAlbum();
             this.launchLoadImage();
             this.launchAddComment();
             this.launchDeleteImage();
+            this.launchReturnDefaultOrderButton();
         }
 
         this.launchCreateAlbum = function (){
@@ -799,6 +808,46 @@
                             case 200:
                                 albumDetails.show(selectedAlbumId);
                                 document.getElementById("myModal").style.display="none";
+                                break;
+                            case 400:
+                                showAlert(message);
+                                break;
+                            case 401:
+                                showAlert(message);
+                                break;
+                            case 500:
+                                showAlert(message);
+                                break;
+                        }
+                    }
+                })
+            });
+        }
+
+        this.launchReturnDefaultOrderButton = function() {
+            this.returnDefaultOrderButton.addEventListener('click', (e) => {
+                e.stopImmediatePropagation();
+                e.preventDefault();
+
+                const form = document.createElement('form');
+                const inputElement = document.createElement('input');
+                inputElement.type = 'hidden';
+                inputElement.name = 'imageOrder';
+                inputElement.value = "returnDefault";
+                form.appendChild(inputElement);
+
+                const inputElement2 = document.createElement('input');
+                inputElement2.type = 'hidden';
+                inputElement2.name = 'idAlbum';
+                inputElement2.value = selectedAlbumId;
+                form.appendChild(inputElement2);
+
+                makeCall("POST","UpdateImagesOrder",form,function (req){
+                    if (req.readyState == XMLHttpRequest.DONE) {
+                        var message = req.responseText;
+                        switch (req.status) {
+                            case 200:
+                                albumDetails.show(selectedAlbumId);
                                 break;
                             case 400:
                                 showAlert(message);

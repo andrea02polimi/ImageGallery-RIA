@@ -190,12 +190,13 @@ public class AlbumDAO {
 		}
 	}
 
-	public void updateOrder(int idAlbum) throws SQLException {
-		String query = "UPDATE Album SET defaultOrder = false WHERE idAlbum = ?";
+	public void updateOrder(int idAlbum, boolean isDefault) throws SQLException {
+		String query = "UPDATE Album SET defaultOrder = ? WHERE idAlbum = ?";
 		PreparedStatement pstatement = null;
 		try {
 			pstatement = connection.prepareStatement(query);
-			pstatement.setInt(1, idAlbum);
+			pstatement.setBoolean(1, isDefault);
+			pstatement.setInt(2, idAlbum);
 			pstatement.executeUpdate();
 		} catch (SQLException e) {
 			e.printStackTrace();
