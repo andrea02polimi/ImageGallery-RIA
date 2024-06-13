@@ -1,6 +1,7 @@
 package it.polimi.tiw.controllers;
 
 import com.google.gson.Gson;
+import it.polimi.tiw.beans.User;
 import it.polimi.tiw.dao.AlbumDAO;
 import it.polimi.tiw.dao.CellDAO;
 import it.polimi.tiw.utils.ConnectionHandler;
@@ -39,6 +40,7 @@ public class UpdateImagesOrder extends HttpServlet {
             response.sendRedirect(loginpath);
             return;
         }
+        String username = ((User)request.getSession().getAttribute("user")).getUsername();
         CellDAO cellDAO = new CellDAO(connection);
         AlbumDAO albumDAO = new AlbumDAO(connection);
 
@@ -53,6 +55,18 @@ public class UpdateImagesOrder extends HttpServlet {
         } catch (NumberFormatException e){
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             response.getWriter().println("Wrong parameters");
+            return;
+        }
+
+        try {
+            if(!albumDAO.getUserOfAlbum(idAlbum).equals(username)){
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().println("It's not your album, you can't order it!");
+                return;
+            }
+        } catch (SQLException e) {
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Cannot update order, please try later");
             return;
         }
 
