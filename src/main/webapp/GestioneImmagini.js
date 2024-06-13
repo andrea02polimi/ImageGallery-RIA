@@ -21,6 +21,12 @@
 
     function PageOrchestrator(){
         this.start = function () {
+            document.getElementById("alertWindow").setAttribute("hidden", true);
+            document.getElementById("updateOrderButton").setAttribute("hidden", true);
+            const closeAlertButton = document.getElementById('closeAlertButton');
+            closeAlertButton.addEventListener('click', function() {
+                this.parentElement.setAttribute('hidden', 'true');
+            });
             welcomeMessage = new DisplayUsername(sessionStorage.getItem('username'));
             myAlbumsList = new MyAlbumList(document.getElementById("myAlbumsList"));
             otherAlbumsList = new OtherAlbumList(document.getElementById("otherAlbumsList"));
