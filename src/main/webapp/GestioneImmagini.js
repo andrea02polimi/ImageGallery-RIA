@@ -77,7 +77,6 @@
                 if(req.readyState === 4){
                     var message = req.responseText;
                     if(req.status === 200) {
-                        console.log(message);
                         var myAlbums = JSON.parse(message);
                         self.update(myAlbums);
                     }else if (req.status === 403) {
@@ -103,8 +102,6 @@
 
                 link.setAttribute('idAlbum', album.idAlbum);
                 row.addEventListener("click", (e) => {
-                    //for debug
-                    console.log("Hai cliccato su: " + album.title);
 
                     if (selectedAlbum) {
                         selectedAlbum.classList.remove("active");
@@ -136,7 +133,6 @@
                 if(req.readyState === 4){
                     const message = req.responseText;
                     if(req.status === 200) {
-                        console.log(message);
                         const otherAlbums = JSON.parse(message);
                         self.update(otherAlbums);
                     }else if (req.status === 403) {
@@ -163,8 +159,6 @@
 
                 link.setAttribute('idAlbum', album.idAlbum);
                 row.addEventListener("click", (e) => {
-                    //for debug
-                    console.log("Hai cliccato su: " + album.title);
 
                     if (selectedAlbum) {
                         selectedAlbum.classList.remove("active");
@@ -223,7 +217,6 @@
                         for (let i = 0; i < albumDetails.albumImages.length; i++) {
                             let img = new Image();
                             img.src = "GetImage?imagePath=" + encodeURIComponent(albumDetails.albumImages[i].path);
-                            console.log(img.src);
                             img.id = albumDetails.albumImages[i].idImage;
                             img.title = albumDetails.albumImages[i].title;
                             self.thumbnails.push(img);
@@ -251,7 +244,6 @@
             document.getElementById('containerToHideInitially').style.display="block";
 
             this.albumTitle.innerHTML = "";
-            console.log(album.album.title);
             this.albumTitle.textContent = album.album.title;
 
             this.fiveImages.innerHTML = "";
@@ -494,7 +486,6 @@
                 for (let row of rows) {
                     order.push(row.getAttribute('idImage'));
                 }
-                console.log(order); // Debug: mostra l'ordine nel console log
                 return order;
             }
 
@@ -598,8 +589,6 @@
 
                             commentList.appendChild(commentElement);
                         }
-
-                        console.log(imageDetails);
 
                         document.getElementById('modalImageTitle').textContent = imageDetails.image.title;
                         document.getElementById('modalImageDescription').textContent = "Description: " + imageDetails.image.description;
