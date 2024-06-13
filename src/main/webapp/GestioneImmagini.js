@@ -102,7 +102,7 @@
                 link.textContent = album.title;
 
                 link.setAttribute('idAlbum', album.idAlbum);
-                link.addEventListener("click", (e) => {
+                row.addEventListener("click", (e) => {
                     //for debug
                     console.log("Hai cliccato su: " + album.title);
 
@@ -119,7 +119,7 @@
                     document.getElementById('toBeInvisible').style.display="block";
                     document.getElementById('deleteImageButton').style.display="block";
 
-                    albumDetails.show(e.target.getAttribute("idAlbum"));
+                    albumDetails.show(link.getAttribute("idAlbum"));
                 }, false);
 
                 row.appendChild(link);
@@ -162,7 +162,7 @@
                 link.textContent = album.title;
 
                 link.setAttribute('idAlbum', album.idAlbum);
-                link.addEventListener("click", (e) => {
+                row.addEventListener("click", (e) => {
                     //for debug
                     console.log("Hai cliccato su: " + album.title);
 
@@ -180,7 +180,7 @@
                     document.getElementById('myImagedOrdinabili').innerHTML = "";
                     document.getElementById('deleteImageButton').style.display="none";
 
-                    albumDetails.show(e.target.getAttribute("idAlbum"));
+                    albumDetails.show(link.getAttribute("idAlbum"));
                 }, false);
 
                 row.appendChild(link);
