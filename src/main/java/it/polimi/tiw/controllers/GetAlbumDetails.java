@@ -3,10 +3,12 @@ package it.polimi.tiw.controllers;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import it.polimi.tiw.beans.Album;
+import it.polimi.tiw.beans.Comment;
 import it.polimi.tiw.beans.Image;
 import it.polimi.tiw.beans.User;
 import it.polimi.tiw.dao.AlbumDAO;
 import it.polimi.tiw.dao.CellDAO;
+import it.polimi.tiw.dao.CommentDAO;
 import it.polimi.tiw.dao.ImageDAO;
 import it.polimi.tiw.utils.AlbumDetails;
 import it.polimi.tiw.utils.ConnectionHandler;
@@ -49,10 +51,12 @@ public class GetAlbumDetails extends HttpServlet {
         AlbumDAO albumDAO = new AlbumDAO(connection);
         ImageDAO imageDAO = new ImageDAO(connection);
         CellDAO cellDAO = new CellDAO(connection);
+        CommentDAO commentDAO = new CommentDAO(connection);
 
         List<Image> albumImages = new ArrayList<>();
         List<Image> images = new ArrayList<>();
         List<Integer> imagesId;
+        List<List<Comment>> comments = new ArrayList<>();
         Album album = null;
         String idAlbumParameter = request.getParameter("idAlbum");
         int idAlbum;
@@ -70,6 +74,12 @@ public class GetAlbumDetails extends HttpServlet {
             }else{
                 albumImages = imageDAO.getPersonalizedImagesList(idAlbum);
             }
+
+            for(Image i: albumImages){
+                List<Comment> commentsOfOneImage = commentDAO.getCommentsByImage(i.getIdImage());
+                comments.add(commentsOfOneImage);
+            }
+
             //se è il mio album ci posso caricare le mie immagini
             if(albumDAO.getUserOfAlbum(idAlbum).equals(user.getUsername())) {
                 imagesId = cellDAO.getIdImagesByAlbum(idAlbum);
@@ -91,13 +101,15 @@ public class GetAlbumDetails extends HttpServlet {
             response.getWriter().println("Wrong idAlbum parameter!");
             return;
         }catch (SQLException e2){
+        	e2.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().println("Error: this idAlbum does not exist!");
             return;
         }
 
         Gson gson = new GsonBuilder().create();
-        String json = gson.toJson(new AlbumDetails(album, albumImages, images));
+        String json = gson.toJson(new AlbumDetails(album, albumImages, images, comments));
+        System.out.println(json);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(json);

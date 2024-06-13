@@ -44,7 +44,7 @@ public class CommentDAO {
 	
 	public List<Comment> getCommentsByImage(int idImage) throws SQLException{
 		List<Comment> comments = new ArrayList<Comment>();
-		String query = "SELECT text, user FROM Comment WHERE idImage = ? ORDER BY idComment DESC";
+		String query = "SELECT * FROM Comment WHERE idImage = ? ORDER BY idComment DESC";
 		
 		ResultSet result = null;
 		PreparedStatement pstatement = null;
@@ -56,6 +56,8 @@ public class CommentDAO {
 				while(result.next()) {
 					Comment comment = new Comment();
 					comment.setText(result.getString("text"));
+					comment.setIdImage(result.getInt("idImage"));
+					comment.setIdComment(result.getInt("idComment"));
 					comment.setUser(result.getString("user"));
 					comments.add(comment);
 				}

@@ -64,6 +64,7 @@ public class AddComment extends HttpServlet {
         try {
             commentDAO.createComment(username, comment, idImage);
         } catch (SQLException e) {
+            e.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().println("Unable to add comment, please try later");
             return;

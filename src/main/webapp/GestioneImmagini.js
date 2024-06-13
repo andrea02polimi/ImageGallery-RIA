@@ -217,10 +217,15 @@
                         for (let i = 0; i < albumDetails.albumImages.length; i++) {
                             let img = new Image();
                             img.src = "GetImage?imagePath=" + encodeURIComponent(albumDetails.albumImages[i].path);
-                            img.id = albumDetails.albumImages[i].idImage;
+                            img.idImage = albumDetails.albumImages[i].idImage;
                             img.title = albumDetails.albumImages[i].title;
+                            img.description = albumDetails.albumImages[i].description;
+                            img.user = albumDetails.albumImages[i].user;
+                            img.date = albumDetails.albumImages[i].date;
+                            img.comments = albumDetails.comments[i];
                             self.thumbnails.push(img);
                         }
+                        console.log(albumDetails);
                         if(selectedAlbumId === idAlbum){
                             self.update(albumDetails,startIndexBkp);
                         }else{
@@ -261,12 +266,17 @@
                     let image = document.createElement("img");
                     image.classList.add("img-thumbnail");
                     image.src = this.thumbnails[i].src;
-                    image.idImage = this.thumbnails[i].id;
+                    image.idImage = this.thumbnails[i].idImage;
+                    image.title = this.thumbnails[i].title;
+                    image.description = this.thumbnails[i].description;
+                    image.user = this.thumbnails[i].user;
+                    image.date = this.thumbnails[i].date;
+                    image.comments = this.thumbnails[i].comments;
                     imageContainer.appendChild(image);
                     fiveImages.appendChild(imageContainer);
                     image.addEventListener('mouseenter', (e)=>{
                         selectedImage = image.idImage;
-                        this.openModalImageView(image.idImage);
+                        this.openModalImageView(image);
                     });
                 }
             }
@@ -418,43 +428,38 @@
                 this.imageToAddContainer.appendChild(card);
             }
 
-
-
-
-
-
             document.getElementById('myImagedOrdinabili').innerHTML = "";
 
             for(let i = 0; i < this.thumbnails.length; i++) {
                 let row = document.createElement("tr");
                 row.draggable = true;
-                row.setAttribute("idImage", this.thumbnails[i].id);
+                row.setAttribute("idImage", this.thumbnails[i].idImage);
 
                 row.addEventListener('dragstart', (event) => {
                     this.row = event.target;
-                    event.target.style.opacity = "0.5"; // Rende semi-trasparente la riga che si sta trascinando
+                    event.target.style.opacity = "0.5";
                 });
 
                 row.addEventListener('dragend', (event) => {
-                    event.target.style.opacity = ""; // Rimuove la semi-trasparenza alla fine del drag
+                    event.target.style.opacity = "";
                 });
 
                 row.addEventListener('dragover', (event) => {
-                    event.preventDefault(); // Necessario per permettere il drop
+                    event.preventDefault();
                 });
 
                 row.addEventListener('dragenter', (event) => {
-                    event.preventDefault(); // Necessario per permettere il drop
-                    event.target.parentNode.classList.add('drag-over'); // Aggiunge una classe per lo stile visivo
+                    event.preventDefault();
+                    event.target.parentNode.classList.add('drag-over');
                 });
 
                 row.addEventListener('dragleave', (event) => {
-                    event.target.parentNode.classList.remove('drag-over'); // Rimuove la classe quando si lascia il target
+                    event.target.parentNode.classList.remove('drag-over');
                 });
 
                 row.addEventListener('drop', (event) => {
-                    event.preventDefault(); // Necessario per gestire il drop
-                    event.target.parentNode.classList.remove('drag-over'); // Rimuove la classe
+                    event.preventDefault();
+                    event.target.parentNode.classList.remove('drag-over');
                     if(this.row !== event.target.parentNode) {
                         let rows = Array.from(event.target.parentNode.parentNode.children);
                         let new_index = rows.indexOf(event.target.parentNode);
@@ -499,7 +504,6 @@
                 let order = updateOrder();
                 document.getElementById("updateOrderButton").setAttribute("hidden", true);
 
-
                 const form = document.createElement('form');
                 const inputElement = document.createElement('input');
                 inputElement.type = 'hidden';
@@ -512,8 +516,6 @@
                 inputElement2.name = 'idAlbum';
                 inputElement2.value = selectedAlbumId;
                 form.appendChild(inputElement2);
-                //var formData = new FormData();
-                //formData.append("imagesOrder", JSON.stringify(order));
 
                 makeCall("POST","UpdateImagesOrder",form,function (req){
                     if (req.readyState == XMLHttpRequest.DONE) {
@@ -534,77 +536,47 @@
                         }
                     }
                 })
-
             }
-
-
-
-
-
-
-
-
-
-
-
-
-
         }
 
-        this.openModalImageView = function (idImage){
-            var self = this;
-            //this.modal.style.display = "block";//prima carico tutto e poi mostro la finestra modale
+        this.openModalImageView = function (image){
+
             this.span.onclick = function() {
                 modal.style.display = "none";
             }
-            makeCall("GET", "GetImageDetails?idImage=" + idImage, null, function(req){
-                if (req.readyState === 4) {
-                    var message = req.responseText;
-                    if (req.status === 200) {
-                        var imageDetails = JSON.parse(message);
 
-                        self.modalImage.src="GetImage?imagePath=" + encodeURIComponent(imageDetails.image.path);
-                        commentList.innerHTML = '';
-                        for(let i = 0; i < imageDetails.comments.length; i++){
-                            let comment = imageDetails.comments[i];
-                            let commentElement = document.createElement("li");
-                            commentElement.className = "list-group-item";
+            this.modalImage.src = image.src;
+            commentList.innerHTML = '';
+            for(let i = 0; i < image.comments.length; i++){
+                let commentElement = document.createElement("li");
+                commentElement.className = "list-group-item";
 
-                            let commentRow = document.createElement("div");
-                            commentRow.className = "row";
+                let commentRow = document.createElement("div");
+                commentRow.className = "row";
 
-                            let userCol = document.createElement("div");
-                            userCol.className = "col-2";
-                            let userStrong = document.createElement("strong");
-                            userStrong.textContent = comment.user;
-                            userCol.appendChild(userStrong);
+                let userCol = document.createElement("div");
+                userCol.className = "col-2";
+                let userStrong = document.createElement("strong");
+                userStrong.textContent = image.comments[i].user;
+                userCol.appendChild(userStrong);
 
-                            let textCol = document.createElement("div");
-                            textCol.className = "col-9";
-                            textCol.textContent = comment.text;
+                let textCol = document.createElement("div");
+                textCol.className = "col-9";
+                textCol.textContent = image.comments[i].text;
 
-                            commentRow.appendChild(userCol);
-                            commentRow.appendChild(textCol);
-                            commentElement.appendChild(commentRow);
+                commentRow.appendChild(userCol);
+                commentRow.appendChild(textCol);
+                commentElement.appendChild(commentRow);
 
-                            commentList.appendChild(commentElement);
-                        }
+                commentList.appendChild(commentElement);
+            }
 
-                        document.getElementById('modalImageTitle').textContent = imageDetails.image.title;
-                        document.getElementById('modalImageDescription').textContent = "Description: " + imageDetails.image.description;
-                        document.getElementById('modalImageDate').textContent = "Uploaded on date: " + imageDetails.image.date;
-                        document.getElementById('modalImageUploader').textContent = "Uploaded by: " + imageDetails.image.user;
+            document.getElementById('modalImageTitle').textContent = image.title;
+            document.getElementById('modalImageDescription').textContent = "Description: " + image.description;
+            document.getElementById('modalImageDate').textContent = "Uploaded on date: " + image.date;
+            document.getElementById('modalImageUploader').textContent = "Uploaded by: " + image.user;
 
-                        self.modal.style.display = "block";
-                    }else if (req.status === 403) {
-                        window.location.href = req.getResponseHeader("Location");
-                        window.sessionStorage.removeItem('username');
-                    }
-                    else {
-                        showAlert(message);
-                    }
-                }
-            });
+            this.modal.style.display = "block";
         }
     }
 
@@ -634,7 +606,6 @@
                 e.stopImmediatePropagation();
                 e.preventDefault();
                 const form = document.getElementById('createAlbumForm')
-                //const formdata = new FormData(form);
 
                 makeCall("POST","CreateAlbum",form,function (req){
                     e.stopImmediatePropagation();
@@ -687,7 +658,6 @@
                     };
                 }
 
-
                 makeCall("POST","LoadImage",form,function (req){
                     e.stopImmediatePropagation();
                     e.preventDefault();
@@ -695,11 +665,7 @@
                         var message = req.responseText;
                         switch (req.status) {
                             case 200:
-                                albumDetails.show(selectedAlbumId);//?????
-                                //albumDetails.update(selectedAlbumId, startIndexBkp);
-
-                                //let imageTitle = document.getElementById('imageTitle');
-                                //let imageDescription = document.getElementById('imageDescription');
+                                albumDetails.show(selectedAlbumId);
                                 imageTitle.value = '';
                                 imageDescription.value = '';
                                 break;
@@ -746,6 +712,8 @@
                     return false;
                 }
 
+                const commentValue = inputComment.value;
+
                 const inputElement = document.createElement('input');
                 inputElement.type = 'hidden';
                 inputElement.name = 'idImage';
@@ -759,7 +727,28 @@
                         var message = req.responseText;
                         switch (req.status) {
                             case 200:
-                                albumDetails.openModalImageView(selectedImage);
+                                let commentElement = document.createElement("li");
+                                commentElement.className = "list-group-item";
+
+                                let commentRow = document.createElement("div");
+                                commentRow.className = "row";
+
+                                let userCol = document.createElement("div");
+                                userCol.className = "col-2";
+                                let userStrong = document.createElement("strong");
+                                userStrong.textContent = sessionStorage.getItem("username");
+                                userCol.appendChild(userStrong);
+
+                                let textCol = document.createElement("div");
+                                textCol.className = "col-9";
+                                textCol.textContent = commentValue;
+
+                                commentRow.appendChild(userCol);
+                                commentRow.appendChild(textCol);
+                                commentElement.appendChild(commentRow);
+
+                                document.getElementById("commentList").appendChild(commentElement);
+                                albumDetails.show(selectedAlbumId);
                                 break;
                             case 400:
                                 showAlert(message);
@@ -860,7 +849,6 @@
         }
     }
 
-
     function showAlert(message) {
         const alertContainer = document.getElementById("alertWindow");
         const alertMessage = document.getElementById("alertMessage");
@@ -874,6 +862,5 @@
             document.getElementById('myModal').scrollTo({ top: 0, behavior: 'smooth' });
             document.getElementById('myModal').appendChild(alertContainer);
         }
-
     }
 }
