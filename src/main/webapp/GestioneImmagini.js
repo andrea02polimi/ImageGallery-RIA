@@ -664,6 +664,15 @@
 
                 let imageTitle = document.getElementById('imageTitle');
                 let imageDescription = document.getElementById('imageDescription');
+                let imageFile = document.getElementById('imageFile');
+
+                imageFile.setCustomValidity("");
+
+                if(imageFile.value === ""){
+                    imageFile.setCustomValidity("Image file cannot be empty!");
+                    form.reportValidity();
+                    return false;
+                }
 
                 let formData = null;
                 if(imageTitle!==null && imageDescription!==null){
@@ -722,6 +731,16 @@
                 e.stopImmediatePropagation();
                 e.preventDefault();
                 const form = document.getElementById('commentForm')
+
+                let inputComment = document.getElementById('InputComment');
+
+                inputComment.setCustomValidity("");
+
+                if(inputComment.value === ""){
+                    inputComment.setCustomValidity("Comment cannot be empty!");
+                    form.reportValidity();
+                    return false;
+                }
 
                 const inputElement = document.createElement('input');
                 inputElement.type = 'hidden';
