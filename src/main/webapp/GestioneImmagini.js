@@ -11,7 +11,7 @@
     let startIndexBkp;
 
     window.addEventListener("load", () => {
-        if (sessionStorage.getItem("username") == null) {
+        if (sessionStorage.getItem("username") == null || sessionStorage.getItem("username") === "") {
             window.location.href = "index.html"; //redirect
         } else {
             pageOrchestrator.start(); // initialize the components
