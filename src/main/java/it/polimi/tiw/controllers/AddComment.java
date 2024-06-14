@@ -38,6 +38,10 @@ public class AddComment extends HttpServlet {
             response.sendRedirect(loginpath);
             return;
         }
+
+        request.setCharacterEncoding("UTF-8");
+        response.setContentType("text/html;charset=UTF-8");
+
         CommentDAO commentDAO = new CommentDAO(connection);
         String username = ((User)request.getSession().getAttribute("user")).getUsername();
         String comment;

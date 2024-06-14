@@ -38,6 +38,10 @@ public class CreateAlbum extends HttpServlet {
             response.sendRedirect(loginpath);
             return;
         }
+
+        request.setCharacterEncoding("UTF-8");
+        response.setContentType("text/html;charset=UTF-8");
+
         String username;
         String title;
         username =  ((User) request.getSession().getAttribute("user")).getUsername();

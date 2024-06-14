@@ -36,6 +36,9 @@ public class Login extends HttpServlet {
 
 	@Override
 	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+		req.setCharacterEncoding("UTF-8");
+		resp.setContentType("text/html;charset=UTF-8");
+
 		String usrn = req.getParameter("username");
 		String pwd = req.getParameter("pwd");
 

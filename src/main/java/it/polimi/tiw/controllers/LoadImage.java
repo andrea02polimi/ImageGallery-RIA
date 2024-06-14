@@ -43,6 +43,10 @@ public class LoadImage extends HttpServlet {
             response.sendRedirect(loginpath);
             return;
         }
+
+        request.setCharacterEncoding("UTF-8");
+        response.setContentType("text/html;charset=UTF-8");
+
         String username = null;
         String title = null;
         String description = null;

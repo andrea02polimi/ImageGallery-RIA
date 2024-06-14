@@ -39,6 +39,9 @@ public class Register extends HttpServlet {
         String pwd;
         String rpwd;
 
+        request.setCharacterEncoding("UTF-8");
+        response.setContentType("text/html;charset=UTF-8");
+
         usrn = StringEscapeUtils.escapeJava(request.getParameter("username"));
         email = StringEscapeUtils.escapeJava(request.getParameter("email"));
         pwd = StringEscapeUtils.escapeJava(request.getParameter("pwd"));
