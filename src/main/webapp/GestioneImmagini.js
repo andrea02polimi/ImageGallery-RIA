@@ -711,7 +711,12 @@
                                 commentRow.appendChild(textCol);
                                 commentElement.appendChild(commentRow);
 
-                                document.getElementById("commentList").appendChild(commentElement);
+                                let commentList = document.getElementById("commentList");
+                                if (commentList.firstChild) {
+                                    commentList.insertBefore(commentElement, commentList.firstChild);
+                                } else {
+                                    commentList.appendChild(commentElement);
+                                }
                                 albumDetails.show(selectedAlbumId);
                                 break;
                             case 400:
