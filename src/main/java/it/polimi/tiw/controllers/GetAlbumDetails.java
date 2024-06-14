@@ -109,7 +109,6 @@ public class GetAlbumDetails extends HttpServlet {
 
         Gson gson = new GsonBuilder().create();
         String json = gson.toJson(new AlbumDetails(album, albumImages, images, comments));
-        System.out.println(json);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(json);

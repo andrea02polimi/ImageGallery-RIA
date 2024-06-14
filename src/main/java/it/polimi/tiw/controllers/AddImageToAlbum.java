@@ -75,7 +75,6 @@ public class AddImageToAlbum extends HttpServlet {
             response.getWriter().println("Unable to add to album, please try later");
             return;
         }
-        System.out.println("Aggiunto " + idImage + " all'album "+idAlbum+"!!!!");
         response.setStatus(HttpServletResponse.SC_OK);
     }
 

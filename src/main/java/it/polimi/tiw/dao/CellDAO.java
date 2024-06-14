@@ -14,8 +14,7 @@ public class CellDAO {
 	public CellDAO(Connection connection) {
 		this.connection = connection;
 	}
-	
-	//questi metodi sono per la tabella Cell
+
 	public int addImageIntoAlbum(int idImage, int idAlbum) throws SQLException {
 
 		connection.setAutoCommit(false);
@@ -59,9 +58,7 @@ public class CellDAO {
         }
         return code1 + code2;
 	}
-		
-	//UPDATE Cell SET position = position - 1 WHERE position > ?
-	//e ? ci passo come parametro l'indice della posizione eliminata 
+
 	public int alignPositions(int deletedPosition, int albumId) throws SQLException {
 		String query = "UPDATE Cell SET position = position - 1 where position > ? AND idAlbum = ?";
         int code = 0;
@@ -79,7 +76,7 @@ public class CellDAO {
                     pstatement.close();
                 }
             } catch (Exception e1) {
-                System.out.println("alignPosition error");
+                e1.printStackTrace();
             }
         }
         return code;
@@ -221,45 +218,28 @@ public class CellDAO {
 	}
 
 	public void updateImagesOrder(int[] imagesOrder, int idAlbum) throws Exception{
-		/*try {
-			connection.setAutoCommit(false);
-			for (int i = 0; i < imagesOrder.length; i++) {
-				updateImageOrder(imagesOrder[i], i+1, idAlbum);
-			}
-			connection.commit();
-			connection.setAutoCommit(true);
-		} catch (SQLException sqle){
-			sqle.printStackTrace();
-		}*/
-		//boolean originalAutoCommit = connection.getAutoCommit();
 		try {
-
-			// Aggiornare l'ordine delle immagini
 			for (int i = 0; i < imagesOrder.length; i++) {
 				updateImageOrder(imagesOrder[i], i + 1, idAlbum);
 			}
-
-			// Commettere la transazione
 			connection.setAutoCommit(false);
 			connection.commit();
 		} catch (SQLException sqle) {
-			// Fare il rollback della transazione in caso di errore
 			try {
 				connection.setAutoCommit(false);
 				connection.rollback();
 			} catch (SQLException rollbackException) {
 				rollbackException.printStackTrace();
-				throw rollbackException; // Rilanciare l'eccezione di rollback
+				throw rollbackException;
 			}
 			sqle.printStackTrace();
-			throw sqle; // Rilanciare l'eccezione originale
+			throw sqle;
 		} finally {
-			// Ripristinare la modalità di auto-commit originale
 			try {
 				connection.setAutoCommit(true);
 			} catch (SQLException setAutoCommitException) {
 				setAutoCommitException.printStackTrace();
-				throw setAutoCommitException; // Rilanciare l'eccezione se non si riesce a ripristinare l'auto-commit
+				throw setAutoCommitException;
 			}
 		}
 	}
@@ -282,7 +262,7 @@ public class CellDAO {
 					pstatement.close();
 				}
 			} catch (Exception e1) {
-				System.out.println("update order error");
+				e1.printStackTrace();
 			}
 		}
 	}
@@ -308,14 +288,14 @@ public class CellDAO {
 				try {
 					resultSet.close();
 				} catch (Exception e1) {
-					System.out.println("ResultSet closing error");
+					e1.printStackTrace();
 				}
 			}
 			if (pstatement != null) {
 				try {
 					pstatement.close();
 				} catch (Exception e1) {
-					System.out.println("PreparedStatement closing error");
+					e1.printStackTrace();
 				}
 			}
 		}

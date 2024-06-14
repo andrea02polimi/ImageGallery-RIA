@@ -225,7 +225,7 @@
                             img.comments = albumDetails.comments[i];
                             self.thumbnails.push(img);
                         }
-                        console.log(albumDetails);
+
                         if(selectedAlbumId === idAlbum){
                             self.update(albumDetails,startIndexBkp);
                         }else{

@@ -62,9 +62,6 @@ public class LoadImage extends HttpServlet {
         Part filePart = request.getPart("imageFile");
 
         // We first check the parameter needed is present
-        System.out.println("title: " + title);
-        System.out.println("description: " + description);
-        System.out.println("file: " + filePart);
         if(title == null || title.isEmpty()) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             response.getWriter().println("Title cannot be empty");
@@ -94,14 +91,12 @@ public class LoadImage extends HttpServlet {
             return;
         } else{
             String contentType = filePart.getContentType();
-            System.out.println("Type " + contentType);
             if (!contentType.startsWith("image")) {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.getWriter().println("File format not permitted.");
                 return;
             } else {
                 String fileName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
-                System.out.println("Input Filename: " + fileName);
 
                 imagePath = folderPath + fileName;
 
@@ -122,7 +117,6 @@ public class LoadImage extends HttpServlet {
                     file.renameTo(destination);
 
                     imageDAO.uploadImage(username, title, description, newPath);
-                    System.out.println("File saved correctly!");
                     response.setStatus(HttpServletResponse.SC_OK);
                 }
                 catch (java.nio.file.FileAlreadyExistsException e) {

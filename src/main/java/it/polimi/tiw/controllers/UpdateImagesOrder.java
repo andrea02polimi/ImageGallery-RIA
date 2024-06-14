@@ -70,7 +70,6 @@ public class UpdateImagesOrder extends HttpServlet {
             return;
         }
 
-        System.out.println(imagesOrderParam);
         if(imagesOrderParam.equals("returnDefault")){
             try {
                 if(albumDAO.isDefaultOrder(idAlbum)){

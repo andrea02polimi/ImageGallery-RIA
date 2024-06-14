@@ -31,10 +31,8 @@ public class AlbumDAO {
 		
 		try {
 			pstatement = connection.prepareStatement(query);
-			System.out.println("arrivo qui");
 			pstatement.setString(1, username);
 			result = pstatement.executeQuery();
-			System.out.println("arrivo qui2");
 			while(result.next()) {
 				Album album = new Album();
 				album.setIdAlbum(result.getInt("idAlbum"));
@@ -60,8 +58,7 @@ public class AlbumDAO {
 			}catch (Exception e2) {
 				throw e2;
 			}
-		}	
-		System.out.println(albums);
+		}
 		return albums;
 	}
 	
@@ -177,14 +174,14 @@ public class AlbumDAO {
 				try {
 					resultSet.close();
 				} catch (Exception e1) {
-					System.out.println("ResultSet closing error");
+					e1.printStackTrace();
 				}
 			}
 			if (pstatement != null) {
 				try {
 					pstatement.close();
 				} catch (Exception e1) {
-					System.out.println("PreparedStatement closing error");
+					e1.printStackTrace();
 				}
 			}
 		}
@@ -207,7 +204,7 @@ public class AlbumDAO {
 					pstatement.close();
 				}
 			} catch (Exception e1) {
-				System.out.println("update order error");
+				e1.printStackTrace();
 			}
 		}
 	}
