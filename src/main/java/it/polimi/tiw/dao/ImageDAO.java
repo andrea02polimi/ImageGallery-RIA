@@ -16,34 +16,6 @@ public class ImageDAO {
 		this.connection = connection;
 	}
 	
-	public Image getImage(int idImage) throws SQLException{
-		String query = "SELECT * FROM Image WHERE idImage = ? ";
-		try (PreparedStatement pstatement = connection.prepareStatement(query);) {
-            pstatement.setLong(1, idImage);
-            try (ResultSet result = pstatement.executeQuery();) {
-                if (!result.isBeforeFirst())
-                    return null;
-                else {
-                    result.next();
-                    Image image = new Image();
-                    image.setIdImage(result.getInt("idImage"));
-                    image.setPath(result.getString("path")); 
-                    image.setUser(result.getString("user"));
-                    image.setTitle(result.getString("title"));
-                    image.setDescription(result.getString("description"));
-                    image.setDate(result.getDate("date"));
-                    return image;
-                }
-            }
-			catch (SQLException e){
-				throw e;
-			}
-		}
-		catch (SQLException e2){
-			throw e2;
-		}
-	}
-	
 	public void deleteImage(int idImage) throws SQLException{
 		String query = "DELETE FROM Image WHERE idImage = ?";
 		

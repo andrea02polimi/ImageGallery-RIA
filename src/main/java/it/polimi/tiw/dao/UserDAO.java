@@ -36,20 +36,6 @@ public class UserDAO {
         }
 	}
 	
-	public int checkByUsername(String username) throws SQLException{
-		String query = "SELECT * FROM User WHERE username = ?";
-		try (PreparedStatement pstatement = connection.prepareStatement(query);) {
-            pstatement.setString(1, username);
-            try (ResultSet result = pstatement.executeQuery();) {
-                if (!result.isBeforeFirst()) // no results
-                    return -1;
-                else {
-                    return 0;
-                }
-            }
-        }
-	}
-	
 	public void registerUser(String username, String email, String password) throws SQLException{
 
 		String query = "INSERT INTO User (username, email, password) VALUES (?, ?, ?)";
