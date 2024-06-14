@@ -660,10 +660,11 @@
                 const form = document.getElementById('commentForm')
 
                 let inputComment = document.getElementById('InputComment');
+                const input = inputComment.value.trim();
 
                 inputComment.setCustomValidity("");
 
-                if(inputComment.value === ""){
+                if(input === ""){
                     inputComment.setCustomValidity("Comment cannot be empty!");
                     form.reportValidity();
                     return false;
