@@ -9,6 +9,7 @@
     let selectedImage;
     let formButtonOrchestrator;
     let startIndexBkp;
+    let mine;
 
     window.addEventListener("load", () => {
         if (sessionStorage.getItem("username") == null || sessionStorage.getItem("username") === "") {
@@ -28,8 +29,8 @@
                 this.parentElement.setAttribute('hidden', 'true');
             });
             welcomeMessage = new DisplayUsername(sessionStorage.getItem('username'));
-            myAlbumsList = new MyAlbumList(document.getElementById("myAlbumsList"));
-            otherAlbumsList = new OtherAlbumList(document.getElementById("otherAlbumsList"));
+            myAlbumsList = new GetAlbumList(document.getElementById("myAlbumsList"));
+            otherAlbumsList = new GetAlbumList(document.getElementById("otherAlbumsList"));
             formButtonOrchestrator = new FormButtonOrchestrator(
                 document.getElementById("createAlbumButton"),
                 document.getElementById('loadImageButton'),
@@ -56,8 +57,8 @@
             document.getElementById('containerToHideInitially').style.display="none";
 
             welcomeMessage.show();
-            myAlbumsList.show();
-            otherAlbumsList.show();
+            myAlbumsList.show("myAlbums");
+            otherAlbumsList.show("otherAlbums");
         };
     }
 
@@ -69,16 +70,22 @@
         }
     }
 
-    function MyAlbumList(albumList){
+    function GetAlbumList(albumList) {
         this.albumList = albumList;
-        this.show = function(){
+        this.show = function(owner){
             var self = this;
-            makeCall("GET", "GetMyAlbums", null, function (req){
+            if(owner !== "otherAlbums"){
+                owner = "";
+                mine = true;
+            }else{
+                mine = false;
+            }
+            makeCall("GET", "GetAlbums?" + owner, null, function (req){
                 if(req.readyState === 4){
                     var message = req.responseText;
                     if(req.status === 200) {
-                        var myAlbums = JSON.parse(message);
-                        self.update(myAlbums);
+                        var albumsList = JSON.parse(message);
+                        self.update(albumsList);
                     }else if (req.status === 403) {
                         window.location.href = req.getResponseHeader("Location");
                         window.sessionStorage.removeItem('username');
@@ -90,10 +97,10 @@
             })
         }
 
-        this.update = function (myAlbums) {
+        this.update = function (albums) {
             this.albumList.innerHTML = "";
 
-            myAlbums.forEach(function(album) {
+            albums.forEach(function(album) {
                 let row = document.createElement("li");
                 row.className = "list-group-item list-group-item-action";
 
@@ -113,72 +120,20 @@
                     // Aggiunge la classe 'active' all'elemento appena cliccato
                     row.classList.add("active");
 
-                    document.getElementById('toBeInvisible').style.display="block";
-                    document.getElementById('deleteImageButton').style.display="block";
+                    if(mine){
+                        document.getElementById('toBeInvisible').style.display="block";
+                        document.getElementById('deleteImageButton').style.display="block";
+                    }else{
+                        document.getElementById('toBeInvisible').style.display="none";
+                        document.getElementById('myImagedOrdinabili').innerHTML = "";
+                        document.getElementById('deleteImageButton').style.display="none";
+                    }
 
                     albumDetails.show(link.getAttribute("idAlbum"));
                 }, false);
 
                 row.appendChild(link);
                 albumList.appendChild(row);
-            });
-        }
-    }
-
-    function OtherAlbumList(otherAlbumsList){
-        this.otherAlbumList = otherAlbumsList;
-        this.show = function(){
-            const self = this;
-            makeCall("GET", "GetOtherAlbums", null, function (req){
-                if(req.readyState === 4){
-                    const message = req.responseText;
-                    if(req.status === 200) {
-                        const otherAlbums = JSON.parse(message);
-                        self.update(otherAlbums);
-                    }else if (req.status === 403) {
-                        window.location.href = req.getResponseHeader("Location");
-                        window.sessionStorage.removeItem('username');
-                    }
-                    else {
-                        showAlert("Error while getting other's albums");
-                    }
-                }
-            })
-        }
-
-        this.update = function (otherAlbums) {
-
-            this.otherAlbumList.innerHTML = "";
-
-            otherAlbums.forEach(function(album) {
-                let row = document.createElement("li");
-                row.className = "list-group-item list-group-item-action";
-
-                let link = document.createElement("a");
-                link.textContent = album.title;
-
-                link.setAttribute('idAlbum', album.idAlbum);
-                row.addEventListener("click", (e) => {
-
-                    if (selectedAlbum) {
-                        selectedAlbum.classList.remove("active");
-                    }
-                    // Aggiorna l'elemento selezionato con quello appena cliccato
-                    selectedAlbum = row;
-                    selectedAlbumId = album.idAlbum;
-
-                    // Aggiunge la classe 'active' all'elemento appena cliccato
-                    row.classList.add("active");
-
-                    document.getElementById('toBeInvisible').style.display="none";
-                    document.getElementById('myImagedOrdinabili').innerHTML = "";
-                    document.getElementById('deleteImageButton').style.display="none";
-
-                    albumDetails.show(link.getAttribute("idAlbum"));
-                }, false);
-
-                row.appendChild(link);
-                otherAlbumsList.appendChild(row);
             });
         }
     }
@@ -614,7 +569,7 @@
                         var message = req.responseText;
                         switch (req.status) {
                             case 200:
-                                myAlbumsList.show();
+                                myAlbumsList.show("myAlbums");
                                 break;
                             case 400:
                                 showAlert(message);

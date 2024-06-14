@@ -18,12 +18,12 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-@WebServlet("/GetOtherAlbums")
-public class GetOtherAlbums extends HttpServlet {
+@WebServlet("/GetAlbums")
+public class GetAlbums extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private Connection connection;
 
-    public GetOtherAlbums() {
+    public GetAlbums() {
         super();
     }
 
@@ -43,8 +43,9 @@ public class GetOtherAlbums extends HttpServlet {
         AlbumDAO albumDAO = new AlbumDAO(connection);
         List<Album> albums = null;
         User user = (User) request.getSession().getAttribute("user");
+        boolean askingForOtherAlbums = request.getParameter("otherAlbums") != null;
         try {
-            albums = albumDAO.getAlbumsByUser(user.getUsername(),true);
+            albums = albumDAO.getAlbumsByUser(user.getUsername(), askingForOtherAlbums);
         } catch (SQLException | NullPointerException e) {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().println("Error while generating homepage");

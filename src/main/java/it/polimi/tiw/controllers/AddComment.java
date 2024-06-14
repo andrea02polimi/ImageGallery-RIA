@@ -42,7 +42,7 @@ public class AddComment extends HttpServlet {
         String username = ((User)request.getSession().getAttribute("user")).getUsername();
         String comment;
         String idImageParam = null;
-        comment = request.getParameter("comment");
+        comment = request.getParameter("comment").trim();
         idImageParam = request.getParameter("idImage");
         int idImage;
 
