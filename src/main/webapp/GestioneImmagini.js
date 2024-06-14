@@ -224,6 +224,12 @@
                     fiveImages.appendChild(imageContainer);
                 }else{
                     let imageContainer = document.createElement("div");
+
+                    let titleElement = document.createElement("h5");
+                    titleElement.classList.add("image-title");
+                    titleElement.innerText = this.thumbnails[i].title;
+                    imageContainer.appendChild(titleElement);
+
                     let image = document.createElement("img");
                     image.classList.add("img-thumbnail");
                     image.src = this.thumbnails[i].src;
@@ -235,6 +241,7 @@
                     image.comments = this.thumbnails[i].comments;
                     imageContainer.appendChild(image);
                     fiveImages.appendChild(imageContainer);
+
                     image.addEventListener('mouseenter', (e)=>{
                         selectedImage = image.idImage;
                         this.openModalImageView(image);
@@ -243,6 +250,7 @@
             }
             fiveImages.style.display = "flex";
             fiveImages.style.flexWrap = "nowrap";
+            fiveImages.style.gap = "20px";
 
             if(start_index>0){
                 precButton.classList.remove('invisible');
