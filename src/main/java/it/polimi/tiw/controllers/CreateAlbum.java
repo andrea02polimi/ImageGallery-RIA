@@ -45,7 +45,7 @@ public class CreateAlbum extends HttpServlet {
         String username;
         String title;
         username =  ((User) request.getSession().getAttribute("user")).getUsername();
-        title = request.getParameter("albumTitle");
+        title = request.getParameter("albumTitle").trim();
 
         if(isNullOrEmpty(title)){
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);

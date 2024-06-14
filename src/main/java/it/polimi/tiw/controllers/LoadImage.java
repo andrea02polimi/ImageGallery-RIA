@@ -56,8 +56,8 @@ public class LoadImage extends HttpServlet {
 
         User user = (User) request.getSession().getAttribute("user");
         username = user.getUsername();
-        title = request.getParameter("imageTitle");
-        description = request.getParameter("imageDescription");
+        title = request.getParameter("imageTitle").trim();
+        description = request.getParameter("imageDescription").trim();
 
         Part filePart = request.getPart("imageFile");
 
