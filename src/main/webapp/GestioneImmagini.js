@@ -10,6 +10,7 @@
     let formButtonOrchestrator;
     let startIndexBkp;
     let mine;
+    let firstTime = true;
 
     window.addEventListener("load", () => {
         if (sessionStorage.getItem("username") == null || sessionStorage.getItem("username") === "") {
@@ -128,6 +129,11 @@
                         document.getElementById('myImagedOrdinabili').innerHTML = "";
                         document.getElementById('deleteImageButton').style.display="none";
                     }
+
+                    if(firstTime){
+                        document.getElementById('deleteItAfterSelectAlbum').remove();
+                    }
+                    firstTime = false;
 
                     albumDetails.show(link.getAttribute("idAlbum"));
                 }, false);
