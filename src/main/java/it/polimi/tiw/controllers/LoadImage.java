@@ -3,7 +3,6 @@ package it.polimi.tiw.controllers;
 import it.polimi.tiw.beans.User;
 import it.polimi.tiw.dao.ImageDAO;
 import it.polimi.tiw.utils.ConnectionHandler;
-import it.polimi.tiw.utils.Security;
 
 import org.apache.commons.io.FilenameUtils;
 
@@ -14,11 +13,8 @@ import javax.servlet.http.*;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
 import java.sql.SQLException;
 
@@ -105,13 +101,10 @@ public class LoadImage extends HttpServlet {
                 String newPath = null;
 
                 InputStream fileContent = filePart.getInputStream();
-                byte[] hash = null;
+
                 try {
                     Files.copy(fileContent, file.toPath());
-                    byte[] data = Files.readAllBytes(Paths.get(imagePath));
-                    hash = MessageDigest.getInstance("SHA-256").digest(data);
-                    String checksum = new BigInteger(1, hash).toString(16);
-                    String newname = (Security.hashPassword(checksum + title + username + description)).replace("/", "").replace("\\", "").replace("+", "").replace("=", "");
+                    String newname = title + "_" + username;
                     newPath = folderPath + newname + "." + FilenameUtils.getExtension(fileName);
                     File destination = new File(newPath);
                     file.renameTo(destination);
@@ -122,11 +115,6 @@ public class LoadImage extends HttpServlet {
                 catch (java.nio.file.FileAlreadyExistsException e) {
                     response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                     response.getWriter().println("File name not permitted.");
-                    return;
-                }
-                catch (NoSuchAlgorithmException e) {
-                    response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-                    response.getWriter().println("Hash error");
                     return;
                 }
                 catch (SQLException e) {

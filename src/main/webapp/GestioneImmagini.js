@@ -5,7 +5,7 @@
     let otherAlbumsList;
     let albumDetails;
     let selectedAlbum = null;
-    let selectedAlbumId;
+    let selectedAlbumId = -1;
     let selectedImage;
     let formButtonOrchestrator;
     let startIndexBkp;
@@ -665,7 +665,9 @@
                         var message = req.responseText;
                         switch (req.status) {
                             case 200:
-                                albumDetails.show(selectedAlbumId);
+                                if(selectedAlbumId !== -1){
+                                    albumDetails.show(selectedAlbumId);
+                                }
                                 imageTitle.value = '';
                                 imageDescription.value = '';
                                 break;
