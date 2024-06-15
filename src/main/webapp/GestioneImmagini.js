@@ -583,6 +583,12 @@
                 const form = document.getElementById('createAlbumForm');
 
                 let inputTitle = document.getElementById('createAlbumTitle');
+
+                if(inputTitle === null) {
+                    showAlert("Album title cannot be null!");
+                    return;
+                }
+
                 if(inputTitle!==null){
                     const input = inputTitle.value.trim();
 
@@ -631,6 +637,11 @@
                 let imageTitle = document.getElementById('imageTitle');
                 let imageDescription = document.getElementById('imageDescription');
                 let imageFile = document.getElementById('imageFile');
+
+                if(imageFile == null) {
+                    showAlert("Image file cannot be null!")
+                    return;
+                }
 
                 imageFile.setCustomValidity("");
 

@@ -53,6 +53,12 @@ public class UpdateImagesOrder extends HttpServlet {
         }
 
         try {
+            if(albumDAO.getUserOfAlbum(idAlbum) == null){
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().println("not valid idAlbum!");
+                return;
+            }
+
             if(!albumDAO.getUserOfAlbum(idAlbum).equals(username)){
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.getWriter().println("It's not your album, you can't order it!");
