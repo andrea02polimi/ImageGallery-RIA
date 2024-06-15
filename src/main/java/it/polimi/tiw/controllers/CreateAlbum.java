@@ -32,20 +32,17 @@ public class CreateAlbum extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        HttpSession session = request.getSession();
-        if (session.isNew() || session.getAttribute("user") == null || session.getAttribute("user").equals("")) {
-            String loginpath = getServletContext().getContextPath() + "/index.html";
-            response.sendRedirect(loginpath);
-            return;
-        }
-
         request.setCharacterEncoding("UTF-8");
         response.setContentType("text/html;charset=UTF-8");
 
         String username;
         String title;
         username =  ((User) request.getSession().getAttribute("user")).getUsername();
-        title = request.getParameter("albumTitle").trim();
+        title = request.getParameter("albumTitle");
+
+        if(title != null) {
+            title = title.trim();
+        }
 
         if(isNullOrEmpty(title)){
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);

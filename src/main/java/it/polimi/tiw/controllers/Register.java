@@ -47,6 +47,19 @@ public class Register extends HttpServlet {
         pwd = StringEscapeUtils.escapeJava(request.getParameter("pwd"));
         rpwd = StringEscapeUtils.escapeJava(request.getParameter("rpwd"));
 
+        if(usrn != null){
+            usrn = usrn.trim();
+        }
+        if(email != null){
+            email = email.trim();
+        }
+        if(pwd != null){
+            pwd = pwd.trim();
+        }
+        if(rpwd != null){
+            rpwd = rpwd.trim();
+        }
+
         if (usrn == null || email == null || pwd == null || rpwd == null || usrn.isEmpty() || email.isEmpty() || pwd.isEmpty() || rpwd.isEmpty()) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             response.getWriter().println("All fields must be filled in.");

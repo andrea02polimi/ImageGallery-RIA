@@ -37,13 +37,6 @@ public class LoadImage extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        HttpSession session = request.getSession();
-        if (session.isNew() || session.getAttribute("user") == null || session.getAttribute("user").equals("")) {
-            String loginpath = getServletContext().getContextPath() + "/index.html";
-            response.sendRedirect(loginpath);
-            return;
-        }
-
         request.setCharacterEncoding("UTF-8");
         response.setContentType("text/html;charset=UTF-8");
 
@@ -56,8 +49,16 @@ public class LoadImage extends HttpServlet {
 
         User user = (User) request.getSession().getAttribute("user");
         username = user.getUsername();
-        title = request.getParameter("imageTitle").trim();
-        description = request.getParameter("imageDescription").trim();
+        title = request.getParameter("imageTitle");
+        description = request.getParameter("imageDescription");
+
+        if(title != null) {
+            title = title.trim();
+        }
+
+        if(description != null) {
+            description = description.trim();
+        }
 
         Part filePart = request.getPart("imageFile");
 

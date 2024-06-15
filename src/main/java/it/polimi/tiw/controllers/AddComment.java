@@ -32,13 +32,6 @@ public class AddComment extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        HttpSession session = request.getSession();
-        if (session.isNew() || session.getAttribute("user") == null || session.getAttribute("user").equals("")) {
-            String loginpath = getServletContext().getContextPath() + "/index.html";
-            response.sendRedirect(loginpath);
-            return;
-        }
-
         request.setCharacterEncoding("UTF-8");
         response.setContentType("text/html;charset=UTF-8");
 
@@ -46,7 +39,10 @@ public class AddComment extends HttpServlet {
         String username = ((User)request.getSession().getAttribute("user")).getUsername();
         String comment;
         String idImageParam = null;
-        comment = request.getParameter("comment").trim();
+        comment = request.getParameter("comment");
+        if(comment != null) {
+            comment = comment.trim();
+        }
         idImageParam = request.getParameter("idImage");
         int idImage;
 

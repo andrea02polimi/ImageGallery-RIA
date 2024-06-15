@@ -17,6 +17,22 @@
         <param-name>dbDriver</param-name>
         <param-value>com.mysql.cj.jdbc.Driver</param-value>
     </context-param>
+    <filter>
+        <filter-name>LoginChecker</filter-name>
+        <filter-class>it.polimi.tiw.filter.LoginChecker</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>LoginChecker</filter-name>
+        <url-pattern>/AddComment</url-pattern>
+        <url-pattern>/AddImageToAlbum</url-pattern>
+        <url-pattern>/CreateAlbum</url-pattern>
+        <url-pattern>/DeleteAlbum</url-pattern>
+        <url-pattern>/GetAlbumDetails</url-pattern>
+        <url-pattern>/GetAlbums</url-pattern>
+        <url-pattern>/GetImage</url-pattern>
+        <url-pattern>/LoadImage</url-pattern>
+        <url-pattern>/UpdateImagesOrder</url-pattern>
+    </filter-mapping>
   <welcome-file-list>
     <welcome-file>index.html</welcome-file>
   </welcome-file-list>

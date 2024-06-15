@@ -42,6 +42,13 @@ public class Login extends HttpServlet {
 		String usrn = req.getParameter("username");
 		String pwd = req.getParameter("pwd");
 
+		if(usrn != null) {
+			usrn = usrn.trim();
+		}
+		if(pwd != null) {
+			pwd = pwd.trim();
+		}
+
 		if (usrn == null || pwd == null || usrn.isEmpty() || pwd.isEmpty() ) {
 			resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
 			resp.getWriter().println("All fields must be filled in");

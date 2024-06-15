@@ -389,6 +389,9 @@
                                 case 500:
                                     showAlert(message);
                                     break;
+                                case 403:
+                                    window.location.href = req.getResponseHeader("Location");
+                                    window.sessionStorage.removeItem('username');
                             }
                         }
                     })
@@ -502,6 +505,9 @@
                             case 500:
                                 showAlert(message);
                                 break;
+                            case 403:
+                                window.location.href = req.getResponseHeader("Location");
+                                window.sessionStorage.removeItem('username');
                         }
                     }
                 })
@@ -574,7 +580,20 @@
             this.createAlbumButton.addEventListener('click', (e) => {
                 e.stopImmediatePropagation();
                 e.preventDefault();
-                const form = document.getElementById('createAlbumForm')
+                const form = document.getElementById('createAlbumForm');
+
+                let inputTitle = document.getElementById('createAlbumTitle');
+                if(inputTitle!==null){
+                    const input = inputTitle.value.trim();
+
+                    inputTitle.setCustomValidity("");
+
+                    if(input === ""){
+                        inputTitle.setCustomValidity("Album title cannot be empty!");
+                        form.reportValidity();
+                        return false;
+                    }
+                }
 
                 makeCall("POST","CreateAlbum",form,function (req){
                     e.stopImmediatePropagation();
@@ -594,6 +613,9 @@
                             case 500:
                                 showAlert(message);
                                 break;
+                            case 403:
+                                window.location.href = req.getResponseHeader("Location");
+                                window.sessionStorage.removeItem('username');
                         }
                     }
                 })
@@ -661,6 +683,9 @@
                                     imageDescription.value = formData.imageDescription;
                                 }
                                 break;
+                            case 403:
+                                window.location.href = req.getResponseHeader("Location");
+                                window.sessionStorage.removeItem('username');
                         }
                     }
                 })
@@ -674,17 +699,19 @@
                 const form = document.getElementById('commentForm')
 
                 let inputComment = document.getElementById('InputComment');
-                const input = inputComment.value.trim();
+                if(inputComment !== null) {
+                    const input = inputComment.value.trim();
 
-                inputComment.setCustomValidity("");
+                    inputComment.setCustomValidity("");
 
-                if(input === ""){
-                    inputComment.setCustomValidity("Comment cannot be empty!");
-                    form.reportValidity();
-                    return false;
+                    if(input === ""){
+                        inputComment.setCustomValidity("Comment cannot be empty!");
+                        form.reportValidity();
+                        return false;
+                    }
+
+                    const commentValue = inputComment.value;
                 }
-
-                const commentValue = inputComment.value;
 
                 const inputElement = document.createElement('input');
                 inputElement.type = 'hidden';
@@ -736,6 +763,9 @@
                             case 500:
                                 showAlert(message);
                                 break;
+                            case 403:
+                                window.location.href = req.getResponseHeader("Location");
+                                window.sessionStorage.removeItem('username');
                         }
                     }
                 })
@@ -779,6 +809,9 @@
                             case 500:
                                 showAlert(message);
                                 break;
+                            case 403:
+                                window.location.href = req.getResponseHeader("Location");
+                                window.sessionStorage.removeItem('username');
                         }
                     }
                 })
@@ -819,6 +852,9 @@
                             case 500:
                                 showAlert(message);
                                 break;
+                            case 403:
+                                window.location.href = req.getResponseHeader("Location");
+                                window.sessionStorage.removeItem('username');
                         }
                     }
                 })

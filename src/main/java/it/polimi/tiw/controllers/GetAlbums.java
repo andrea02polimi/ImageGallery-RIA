@@ -34,12 +34,6 @@ public class GetAlbums extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        HttpSession session = request.getSession();
-        if (session.isNew() || session.getAttribute("user") == null || session.getAttribute("user").equals("")) {
-            String loginpath = getServletContext().getContextPath() + "/index.html";
-            response.sendRedirect(loginpath);
-            return;
-        }
         AlbumDAO albumDAO = new AlbumDAO(connection);
         List<Album> albums = null;
         User user = (User) request.getSession().getAttribute("user");

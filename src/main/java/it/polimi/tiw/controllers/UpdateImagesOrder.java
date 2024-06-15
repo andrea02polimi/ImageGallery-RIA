@@ -34,12 +34,6 @@ public class UpdateImagesOrder extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        HttpSession session = request.getSession();
-        if (session.isNew() || session.getAttribute("user") == null || session.getAttribute("user").equals("")) {
-            String loginpath = getServletContext().getContextPath() + "/index.html";
-            response.sendRedirect(loginpath);
-            return;
-        }
         String username = ((User)request.getSession().getAttribute("user")).getUsername();
         CellDAO cellDAO = new CellDAO(connection);
         AlbumDAO albumDAO = new AlbumDAO(connection);
