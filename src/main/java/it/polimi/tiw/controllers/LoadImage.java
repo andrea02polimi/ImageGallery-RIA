@@ -70,7 +70,21 @@ public class LoadImage extends HttpServlet {
         }
 
         try {
-            if(imageDAO.titleUsed(username,title)){
+            if(imageDAO.titleUsed(username,title.replace(" ", "")
+					.replace("+", "")
+					.replace("%", "")
+					.replace("/", "")
+					.replace("\\", "")
+					.replace(",", "")
+					.replace(".", "")
+					.replace("<", "")
+					.replace(">", "")
+					.replace(":", "")
+					.replace("\"", "")
+					.replace("|", "")
+					.replace("?", "")
+					.replace("=", "")
+					.replace("*", ""))){
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.getWriter().println("Title already used, please choose another one!");
                 return;

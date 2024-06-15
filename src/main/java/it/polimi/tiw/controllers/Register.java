@@ -65,6 +65,15 @@ public class Register extends HttpServlet {
             response.getWriter().println("All fields must be filled in.");
             return;
         }
+        
+        if(usrn.contains(" ") || usrn.contains("+") || usrn.contains("%") || usrn.contains("/") || 
+        		usrn.contains("\\") || usrn.contains(",") || usrn.contains(".") || usrn.contains("<")
+        		|| usrn.contains(">") || usrn.contains(":") || usrn.contains("\"") || usrn.contains("|") || 
+        		usrn.contains("?") || usrn.contains("*") || usrn.contains("=")){
+        	response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Invalid Username");
+            return;
+        }
 
         if (!(email == null || email.isEmpty()) && !checkEmailFormat(email)) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
