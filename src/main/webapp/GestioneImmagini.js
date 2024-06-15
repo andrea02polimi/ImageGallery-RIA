@@ -52,6 +52,13 @@
             );
 
             formButtonOrchestrator.launch();
+
+            document.getElementById("precButton").addEventListener('click', (e) => {
+                showAlert("Please select an album before!!");
+            });
+            document.getElementById("succButton").addEventListener('click', (e) => {
+                showAlert("Please select an album before!!");
+            });
         };
 
         this.refresh = function () {
