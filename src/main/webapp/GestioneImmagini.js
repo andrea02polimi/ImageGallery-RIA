@@ -709,9 +709,14 @@
                         form.reportValidity();
                         return false;
                     }
-
-                    const commentValue = inputComment.value;
                 }
+
+                if(inputComment === null){
+                    showAlert("Comment cannot be empty!");
+                    return false;
+                }
+
+                const commentValue = inputComment.value;
 
                 const inputElement = document.createElement('input');
                 inputElement.type = 'hidden';
