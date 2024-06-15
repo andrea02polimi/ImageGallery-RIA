@@ -68,23 +68,16 @@ public class LoadImage extends HttpServlet {
             response.getWriter().println("Title cannot be empty");
             return;
         }
-
+        else if(title.contains(" ") || title.contains("+") || title.contains("%") || title.contains("/") || 
+	        		title.contains("\\") || title.contains(",") || title.contains(".") || title.contains("<")
+	        		|| title.contains(">") || title.contains(":") || title.contains("\"") || title.contains("|") || 
+	        		title.contains("?") || title.contains("*") || title.contains("=")) {
+        	response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().println("Image Title not valid");
+            return;
+				}
         try {
-            if(imageDAO.titleUsed(username,title.replace(" ", "")
-					.replace("+", "")
-					.replace("%", "")
-					.replace("/", "")
-					.replace("\\", "")
-					.replace(",", "")
-					.replace(".", "")
-					.replace("<", "")
-					.replace(">", "")
-					.replace(":", "")
-					.replace("\"", "")
-					.replace("|", "")
-					.replace("?", "")
-					.replace("=", "")
-					.replace("*", ""))){
+            if(imageDAO.titleUsed(username,title)){
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.getWriter().println("Title already used, please choose another one!");
                 return;
