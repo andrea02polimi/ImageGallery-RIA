@@ -196,9 +196,37 @@
                     }else if (req.status === 403) {
                         window.location.href = req.getResponseHeader("Location");
                         window.sessionStorage.removeItem('username');
-                    }
-                    else {
-                        showAlert(message);
+                    } else {
+                        showAlert(message + "Please select a valid album!");
+
+                        self.fiveImages.innerHTML = "";
+                        self.albumTitle.innerHTML = "";
+                        self.imageToAddContainer.innerHTML = "";
+                        document.getElementById('myImagedOrdinabili').innerHTML = "";
+
+                        succButton.classList.add('invisible');
+
+                        // Rimuovo qualsiasi ascoltatore di eventi precedente
+                        let new_succButton = succButton.cloneNode(true);
+                        succButton.parentNode.replaceChild(new_succButton, succButton);
+                        succButton = new_succButton;
+
+                        // Aggiungo l'ascoltatore di eventi per mostrare un messaggio di allerta
+                        succButton.addEventListener('click', (e) => {
+                            showAlert("No more images to show!!");
+                        });
+
+                        precButton.classList.add('invisible');
+
+                        // Rimuovo qualsiasi ascoltatore di eventi precedente
+                        let new_precButton = precButton.cloneNode(true);
+                        precButton.parentNode.replaceChild(new_precButton, precButton);
+                        precButton = new_precButton;
+
+                        // Aggiungo l'ascoltatore di eventi per mostrare un messaggio di allerta
+                        precButton.addEventListener('click', (e) => {
+                            showAlert("No more images to show!!");
+                        });
                     }
                 }
             })
@@ -447,13 +475,9 @@
                     }
                 });
 
-                let id_cell = document.createElement("td");
-                let anchor = document.createElement("a");
                 let title = document.createElement("td");
                 title.textContent = this.thumbnails[i].title;
                 row.appendChild(title);
-                id_cell.appendChild(anchor);
-                row.appendChild(id_cell);
                 document.getElementById('myImagedOrdinabili').appendChild(row);
             }
 
