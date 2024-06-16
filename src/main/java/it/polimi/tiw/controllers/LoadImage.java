@@ -68,7 +68,7 @@ public class LoadImage extends HttpServlet {
             response.getWriter().println("Title cannot be empty");
             return;
         }
-        else if(title.contains(" ") || title.contains("+") || title.contains("%") || title.contains("/") || 
+        else if(title.contains("+") || title.contains("%") || title.contains("/") || 
 	        		title.contains("\\") || title.contains(",") || title.contains(".") || title.contains("<")
 	        		|| title.contains(">") || title.contains(":") || title.contains("\"") || title.contains("|") || 
 	        		title.contains("?") || title.contains("*") || title.contains("=")) {
