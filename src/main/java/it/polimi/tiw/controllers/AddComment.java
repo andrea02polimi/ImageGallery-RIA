@@ -2,6 +2,7 @@ package it.polimi.tiw.controllers;
 
 import it.polimi.tiw.beans.User;
 import it.polimi.tiw.dao.CommentDAO;
+import it.polimi.tiw.dao.ImageDAO;
 import it.polimi.tiw.utils.ConnectionHandler;
 
 import javax.servlet.ServletException;
@@ -61,9 +62,21 @@ public class AddComment extends HttpServlet {
         }
 
         try {
+            ImageDAO imageDAO = new ImageDAO(connection);
+            if(imageDAO.getImage(idImage) == null) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().println("This image does not exists!");
+                return;
+            }
+        } catch (SQLException e) {
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().println("Unable to add comment, please try later");
+            return;
+        }
+
+        try {
             commentDAO.createComment(username, comment, idImage);
         } catch (SQLException e) {
-            e.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().println("Unable to add comment, please try later");
             return;

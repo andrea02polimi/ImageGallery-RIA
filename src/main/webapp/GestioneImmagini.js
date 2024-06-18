@@ -23,7 +23,7 @@
 
     function PageOrchestrator(){
         this.start = function () {
-            document.getElementById("alertWindow").setAttribute("hidden", true);
+            document.getElementById("alertWindow").setAttribute("hidden",true);
             document.getElementById("updateOrderButton").setAttribute("hidden", true);
             const closeAlertButton = document.getElementById('closeAlertButton');
             closeAlertButton.addEventListener('click', function() {
@@ -53,10 +53,10 @@
 
             formButtonOrchestrator.launch();
 
-            document.getElementById("precButton").addEventListener('click', (e) => {
+            document.getElementById("precButton").addEventListener('click', () => {
                 showAlert("Please select an album before!!");
             });
-            document.getElementById("succButton").addEventListener('click', (e) => {
+            document.getElementById("succButton").addEventListener('click', () => {
                 showAlert("Please select an album before!!");
             });
         };
@@ -81,7 +81,7 @@
     function GetAlbumList(albumList) {
         this.albumList = albumList;
         this.show = function(owner){
-            var self = this;
+            let self = this;
             if(owner !== "otherAlbums"){
                 owner = "";
                 mine = true;
@@ -90,9 +90,9 @@
             }
             makeCall("GET", "GetAlbums?" + owner, null, function (req){
                 if(req.readyState === 4){
-                    var message = req.responseText;
+                    let message = req.responseText;
                     if(req.status === 200) {
-                        var albumsList = JSON.parse(message);
+                        let albumsList = JSON.parse(message);
                         self.update(albumsList);
                     }else if (req.status === 403) {
                         window.location.href = req.getResponseHeader("Location");
@@ -116,7 +116,7 @@
                 link.textContent = album.title;
 
                 link.setAttribute('idAlbum', album.idAlbum);
-                row.addEventListener("click", (e) => {
+                row.addEventListener("click", () => {
 
                     if (selectedAlbum) {
                         selectedAlbum.classList.remove("active");
@@ -164,33 +164,33 @@
     ){
         this.albumTitle = albumTitle;
         this.fiveImages = fiveImages;
-        this.precButton = precButton;
-        this.succButton = succButton;
         this.thumbnails = [];
         this.modal = modal;
         this.span = span;
         this.modalImage = modalImage;
-        this.commentList = commentList;
         this.imageToAddContainer = imageToAddContainer;
 
         this.show = function (idAlbum) {
 
-            var self = this;
+            let self = this;
             this.thumbnails = [];
             makeCall("GET", "GetAlbumDetails?idAlbum="+idAlbum, null,function (req){
                 if(req.readyState === 4){
-                    var message = req.responseText;
+                    let message = req.responseText;
                     if (req.status === 200) {
-                        var albumDetails = JSON.parse(message);
+                        let albumDetails = JSON.parse(message);
                         for (let i = 0; i < albumDetails.albumImages.length; i++) {
-                            let img = new Image();
-                            img.src = "GetImage?imagePath=" + encodeURIComponent(albumDetails.albumImages[i].path);
-                            img.idImage = albumDetails.albumImages[i].idImage;
-                            img.title = albumDetails.albumImages[i].title;
-                            img.description = albumDetails.albumImages[i].description;
-                            img.user = albumDetails.albumImages[i].user;
-                            img.date = albumDetails.albumImages[i].date;
-                            img.comments = albumDetails.comments[i];
+
+                            let img = {
+                                "src" : "GetImage?imagePath=" + encodeURIComponent(albumDetails.albumImages[i].path),
+                                "idImage" : albumDetails.albumImages[i].idImage,
+                                "title" : albumDetails.albumImages[i].title,
+                                "description" : albumDetails.albumImages[i].description,
+                                "user" : albumDetails.albumImages[i].user,
+                                "date" : albumDetails.albumImages[i].date,
+                                "comments" : albumDetails.comments[i]
+                            }
+
                             self.thumbnails.push(img);
                         }
 
@@ -219,7 +219,7 @@
                         succButton = new_succButton;
 
                         // Aggiungo l'ascoltatore di eventi per mostrare un messaggio di allerta
-                        succButton.addEventListener('click', (e) => {
+                        succButton.addEventListener('click', () => {
                             showAlert("No more images to show!!");
                         });
 
@@ -231,7 +231,7 @@
                         precButton = new_precButton;
 
                         // Aggiungo l'ascoltatore di eventi per mostrare un messaggio di allerta
-                        precButton.addEventListener('click', (e) => {
+                        precButton.addEventListener('click', () => {
                             showAlert("No more images to show!!");
                         });
                     }
@@ -277,7 +277,7 @@
                     imageContainer.appendChild(image);
                     fiveImages.appendChild(imageContainer);
 
-                    image.addEventListener('mouseenter', (e)=>{
+                    image.addEventListener('mouseenter', ()=>{
                         selectedImage = image.idImage;
                         this.openModalImageView(image);
                     });
@@ -295,7 +295,7 @@
                 precButton.parentNode.replaceChild(new_precButton, precButton);
                 precButton = new_precButton;
 
-                precButton.addEventListener('click', (e) => {
+                precButton.addEventListener('click', () => {
                     albumDetails.update(album, start_index-5);
                 })
             }else{
@@ -307,7 +307,7 @@
                 precButton = new_precButton;
 
                 // Aggiungo l'ascoltatore di eventi per mostrare un messaggio di allerta
-                precButton.addEventListener('click', (e) => {
+                precButton.addEventListener('click', () => {
                     showAlert("No more images to show!!");
                 });
             }
@@ -320,7 +320,7 @@
                 succButton.parentNode.replaceChild(new_succButton, succButton);
                 succButton = new_succButton;
 
-                succButton.addEventListener('click', (e) => {
+                succButton.addEventListener('click', () => {
                     albumDetails.update(album, start_index+5);
                 })
             }else{
@@ -332,7 +332,7 @@
                 succButton = new_succButton;
 
                 // Aggiungo l'ascoltatore di eventi per mostrare un messaggio di allerta
-                succButton.addEventListener('click', (e) => {
+                succButton.addEventListener('click', () => {
                     showAlert("No more images to show!!");
                 });
             }
@@ -409,8 +409,8 @@
                     e.stopImmediatePropagation();
                     e.preventDefault();
                     makeCall("POST","AddImageToAlbum",form,function (req){
-                        if (req.readyState == XMLHttpRequest.DONE) {
-                            var message = req.responseText;
+                        if (req.readyState === XMLHttpRequest.DONE) {
+                            let message = req.responseText;
                             switch (req.status) {
                                 case 200:
                                     albumDetails.show(album.album.idAlbum);
@@ -521,8 +521,8 @@
                 form.appendChild(inputElement2);
 
                 makeCall("POST","UpdateImagesOrder",form,function (req){
-                    if (req.readyState == XMLHttpRequest.DONE) {
-                        var message = req.responseText;
+                    if (req.readyState === XMLHttpRequest.DONE) {
+                        let message = req.responseText;
                         switch (req.status) {
                             case 200:
                                 albumDetails.show(selectedAlbumId);
@@ -620,23 +620,23 @@
                     return;
                 }
 
-                if(inputTitle!==null){
-                    const input = inputTitle.value.trim();
 
-                    inputTitle.setCustomValidity("");
+                const input = inputTitle.value.trim();
 
-                    if(input === ""){
-                        inputTitle.setCustomValidity("Album title cannot be empty!");
-                        form.reportValidity();
-                        return false;
-                    }
+                inputTitle.setCustomValidity("");
+
+                if(input === ""){
+                    inputTitle.setCustomValidity("Album title cannot be empty!");
+                    form.reportValidity();
+                    return false;
                 }
+
 
                 makeCall("POST","CreateAlbum",form,function (req){
                     e.stopImmediatePropagation();
                     e.preventDefault();
-                    if (req.readyState == XMLHttpRequest.DONE) {
-                        var message = req.responseText;
+                    if (req.readyState === XMLHttpRequest.DONE) {
+                        let message = req.responseText;
                         switch (req.status) {
                             case 200:
                                 myAlbumsList.show("myAlbums");
@@ -694,8 +694,8 @@
                 makeCall("POST","LoadImage",form,function (req){
                     e.stopImmediatePropagation();
                     e.preventDefault();
-                    if (req.readyState == XMLHttpRequest.DONE) {
-                        var message = req.responseText;
+                    if (req.readyState === XMLHttpRequest.DONE) {
+                        let message = req.responseText;
                         switch (req.status) {
                             case 200:
                                 if(selectedAlbumId !== -1){
@@ -769,8 +769,8 @@
                 makeCall("POST","AddComment",form,function (req){
                     e.stopImmediatePropagation();
                     e.preventDefault();
-                    if (req.readyState == XMLHttpRequest.DONE) {
-                        var message = req.responseText;
+                    if (req.readyState === XMLHttpRequest.DONE) {
+                        let message = req.responseText;
                         switch (req.status) {
                             case 200:
                                 let commentElement = document.createElement("li");
@@ -840,8 +840,8 @@
                 makeCall("POST","DeleteImage",form,function (req){
                     e.stopImmediatePropagation();
                     e.preventDefault();
-                    if (req.readyState == XMLHttpRequest.DONE) {
-                        var message = req.responseText;
+                    if (req.readyState === XMLHttpRequest.DONE) {
+                        let message = req.responseText;
                         switch (req.status) {
                             case 200:
                                 albumDetails.show(selectedAlbumId);
@@ -884,8 +884,8 @@
                 form.appendChild(inputElement2);
 
                 makeCall("POST","UpdateImagesOrder",form,function (req){
-                    if (req.readyState == XMLHttpRequest.DONE) {
-                        var message = req.responseText;
+                    if (req.readyState === XMLHttpRequest.DONE) {
+                        let message = req.responseText;
                         switch (req.status) {
                             case 200:
                                 albumDetails.show(selectedAlbumId);
@@ -918,7 +918,7 @@
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
-        if (document.getElementById('myModal').style.display == "block") {
+        if (document.getElementById('myModal').style.display === "block") {
             document.getElementById('myModal').scrollTo({ top: 0, behavior: 'smooth' });
             document.getElementById('myModal').appendChild(alertContainer);
         }
