@@ -478,7 +478,6 @@
                             event.target.parentNode.before(this.row);
                         }
                         document.getElementById("updateOrderButton").removeAttribute("hidden");
-                        updateOrder();
                     }
                 });
 

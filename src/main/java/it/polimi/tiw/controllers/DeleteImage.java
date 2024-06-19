@@ -56,14 +56,13 @@ public class DeleteImage extends HttpServlet {
                 return;
             }
 
-            List<Integer> albums = cellDAO.getIdAlbumsByImage(idImage);//???? una lista? ah devo eliminare quella immagine da tutte le liste degli album in cui c'è
+            List<Integer> albums = cellDAO.getIdAlbumsByImage(idImage);
 
             for(int album : albums) {
                 int imgPos = cellDAO.getPosition(idImage, album);
                 cellDAO.alignPositions(imgPos, album);
             }
 
-            //devo ritornare all'album, per farlo mi serve l'id dell'album a cui apparteneva prima l'immagine
             imageDAO.deleteImage(idImage);
 
         } catch (NumberFormatException e1) {
